@@ -1,0 +1,3471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Xì Dách Phố - Đấu Trí Rank Bạn Bè</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+  <style>
+    :root {
+      --bg-wood: #1e130c;
+      --table-wood-1: #2d180c;
+      --table-wood-2: #160a04;
+      --table-rim: #452410;
+      --table-brass: #f59e0b;
+      --table-felt: #13273e;
+      --table-felt-inner: #0b1725;
+      --gold: #f59e0b;
+      --gold-light: #fef3c7;
+      --gold-dark: #b45309;
+      --red-card: #e11d48;
+      --black-card: #0f172a;
+      --card-bg: #ffffff;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #0284c7;
+      --accent-purple: #8b5cf6;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Container: Luxury Oak Wood & Brass Table Rim */
+    #game-container {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      max-height: 920px;
+      background: radial-gradient(ellipse at 50% 35%, #18314e 0%, #0d1d2f 65%, #060d16 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 9px solid var(--table-rim);
+      box-shadow: 
+        0 25px 60px rgba(0,0,0,0.9),
+        inset 0 0 0 2px #d97706,
+        inset 0 0 0 5px #5c3016,
+        inset 0 0 50px rgba(0,0,0,0.85);
+      overflow: hidden;
+    }
+
+    @media (min-width: 481px) {
+      #game-container {
+        border-radius: 32px;
+        height: 94vh;
+      }
+    }
+
+    /* Subtle Table Spotlight Effect */
+    .table-spotlight {
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 420px;
+      height: 320px;
+      background: radial-gradient(ellipse at 50% 20%, rgba(56, 189, 248, 0.12), transparent 70%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Header Bar: Glassmorphism with Golden Accent */
+    header {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      z-index: 20;
+    }
+
+    .player-profile-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-avatar-mini {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5), inset 0 2px 4px rgba(255,255,255,0.4);
+    }
+
+    .player-info-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .player-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    }
+
+    .rank-badge-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245, 158, 11, 0.15);
+      padding: 1px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      margin-top: 2px;
+      width: fit-content;
+    }
+
+    .streak-display {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(185, 28, 28, 0.35));
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      padding: 4px 9px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fca5a5;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+    }
+
+    .streak-fire {
+      animation: pulseFire 1.2s infinite;
+    }
+
+    @keyframes pulseFire {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px #ef4444); }
+      50% { transform: scale(1.3) rotate(6deg); filter: drop-shadow(0 0 8px #f59e0b); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255,255,255,0.2);
+      transform: scale(1.05);
+      border-color: var(--gold);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Rank Points Pill */
+    .rank-score-pill {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.6);
+      padding: 5px 12px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fbbf24;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    /* Table Surface */
+    .table-board {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 14px 14px;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* Table Watermark Centerpiece */
+    .table-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.12;
+      text-align: center;
+    }
+
+    .wm-oval {
+      border: 2px dashed #fbbf24;
+      border-radius: 50%;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wm-stars {
+      color: #fbbf24;
+      font-size: 14px;
+      letter-spacing: 6px;
+      margin-bottom: 2px;
+    }
+
+    .wm-brand {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #fff;
+    }
+
+    .wm-sub {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #fbbf24;
+      margin-top: 2px;
+    }
+
+    /* 3D Stacked Deck in Center-Left */
+    .deck-center {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      width: 52px;
+      height: 74px;
+      background: linear-gradient(135deg, #1e3a8a, #0f172a);
+      border: 2px solid #60a5fa;
+      border-radius: 8px;
+      box-shadow: 
+        -1px -1px 0 #334155,
+        -2px -2px 0 #1e293b,
+        -3px -3px 0 #0f172a,
+        -4px -4px 0 #475569,
+        -5px -5px 0 #1e293b,
+        0 12px 25px rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+      cursor: default;
+    }
+
+    .deck-icon {
+      font-size: 22px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    }
+
+    .deck-tag {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 800;
+      color: #7dd3fc;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    /* Dealer / Bot Area */
+    .dealer-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .bot-profile-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      border-radius: 30px;
+      padding: 5px 14px 5px 6px;
+      margin-bottom: 6px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .bot-profile-card:hover {
+      transform: translateY(-2px);
+      border-color: #fbbf24;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+    }
+
+    .bot-avatar-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      position: relative;
+      border: 2px solid #38bdf8;
+      background: linear-gradient(135deg, #1e293b, #334155);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+
+    .bot-avatar-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      background: #10b981;
+      border: 2px solid #0f172a;
+      border-radius: 50%;
+    }
+
+    .bot-name-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bot-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .bot-title {
+      font-size: 10px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .bot-change-pill {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 2px 7px;
+      border-radius: 12px;
+      margin-left: 4px;
+    }
+
+    /* Dialogue Speech Bubble */
+    .speech-bubble {
+      position: absolute;
+      top: 56px;
+      background: rgba(255, 255, 255, 0.98);
+      color: #0f172a;
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      max-width: 260px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.5);
+      z-index: 25;
+      pointer-events: none;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 2px solid var(--gold);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 7px 7px 7px;
+      border-style: solid;
+      border-color: transparent transparent var(--gold) transparent;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.6) translateY(5px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Cards Hand Container */
+    .cards-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 108px;
+      position: relative;
+      margin: 4px 0;
+    }
+
+    /* Casino-Grade Card Item */
+    .card-item {
+      width: 70px;
+      height: 102px;
+      background: #ffffff;
+      border-radius: 9px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.2);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0;
+      margin: 0 -9px;
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.28s ease, box-shadow 0.28s ease;
+      cursor: pointer;
+      transform-origin: center center;
+      overflow: hidden;
+      will-change: transform, opacity;
+    }
+
+    .card-item:hover {
+      transform: translateY(-12px) scale(1.08);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.65), 0 0 14px rgba(245, 158, 11, 0.3);
+      z-index: 30 !important;
+    }
+
+    .card-inner-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 8px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-sizing: border-box;
+    }
+
+    .card-item.red {
+      color: var(--red-card);
+    }
+
+    .card-item.black {
+      color: var(--black-card);
+    }
+
+    .card-top, .card-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .card-val {
+      font-size: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 900;
+    }
+
+    .card-suit-mini {
+      font-size: 11px;
+      margin-top: 1px;
+    }
+
+    .card-bottom {
+      transform: rotate(180deg);
+    }
+
+    .card-center-suit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      opacity: 0.95;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.15));
+    }
+
+    .card-ace-emblem {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 38px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+
+    .card-royal-emblem {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .royal-crown {
+      font-size: 26px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+    }
+
+    .royal-suit-badge {
+      font-size: 13px;
+      margin-top: -3px;
+      font-weight: bold;
+    }
+
+    /* Card Back (Facedown - Luxury Royal Navy & Gold) */
+    .card-item.facedown {
+      background: #0f1d36;
+      border: 2px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.5), inset 0 0 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .card-back-pattern {
+      width: calc(100% - 6px);
+      height: calc(100% - 6px);
+      background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 5px, #172554 5px, #172554 10px);
+      border: 1px solid #60a5fa;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-back-pattern::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+      animation: shineSheen 3s infinite;
+    }
+
+    @keyframes shineSheen {
+      0% { transform: translateY(-100%) rotate(45deg); }
+      100% { transform: translateY(100%) rotate(45deg); }
+    }
+
+    .card-back-frame {
+      width: 44px;
+      height: 64px;
+      border: 1.5px solid #fbbf24;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.7);
+      box-shadow: inset 0 0 6px rgba(251, 191, 36, 0.4);
+    }
+
+    .card-back-star {
+      color: #fbbf24;
+      font-size: 18px;
+      text-shadow: 0 0 6px #f59e0b;
+    }
+
+    .card-back-label {
+      font-size: 8px;
+      font-weight: 900;
+      color: #fef08a;
+      letter-spacing: 0.8px;
+      margin-top: 2px;
+    }
+
+    /* Animation when newly dealt to Player */
+    .card-item.deal-to-player {
+      animation: dealFlyToPlayer 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes dealFlyToPlayer {
+      0% {
+        opacity: 0;
+        transform: translate(-120px, -150px) scale(0.65) rotate(-22deg);
+      }
+      70% {
+        opacity: 1;
+        transform: translate(0, -6px) scale(1.03) rotate(2deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+    }
+
+    /* Animation when newly dealt to Dealer */
+    .card-item.deal-to-dealer {
+      animation: dealFlyToDealer 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes dealFlyToDealer {
+      0% {
+        opacity: 0;
+        transform: translate(-120px, 150px) scale(0.65) rotate(22deg);
+      }
+      70% {
+        opacity: 1;
+        transform: translate(0, 6px) scale(1.03) rotate(-2deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+    }
+
+    /* 3D Flip Open Animation for hidden card */
+    .card-item.flip-open {
+      animation: flipCardOpen 0.36s ease-in-out forwards;
+    }
+
+    @keyframes flipCardOpen {
+      0% {
+        transform: scale(1) rotateY(0deg);
+      }
+      50% {
+        transform: scale(1.14) rotateY(90deg);
+      }
+      100% {
+        transform: scale(1) rotateY(0deg);
+      }
+    }
+
+    /* Card exit animation (when Cứu Quắc removes bust card) */
+    .card-item.card-exit {
+      animation: dealCardExit 0.28s ease-in forwards;
+      pointer-events: none;
+    }
+
+    @keyframes dealCardExit {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-100px, -80px) scale(0.4) rotate(-30deg);
+      }
+    }
+
+    /* X-Ray Peeking Mode (when ad watched) */
+    .card-item.xray-peek {
+      border: 2px dashed #f59e0b !important;
+      animation: xrayPulse 1s infinite alternate;
+    }
+
+    @keyframes xrayPulse {
+      0% { box-shadow: 0 0 8px #f59e0b; }
+      100% { box-shadow: 0 0 20px #ef4444; }
+    }
+
+    .xray-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.85);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 15;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    /* Hand Status Tag */
+    .hand-score-tag {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(255,255,255,0.18);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+      margin-top: 4px;
+      transition: all 0.3s;
+    }
+
+    .hand-score-tag.bust {
+      background: rgba(220, 38, 38, 0.3);
+      border-color: #ef4444;
+      color: #fca5a5;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
+      animation: shakeBust 0.35s ease-in-out;
+    }
+
+    @keyframes shakeBust {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .hand-score-tag.gold {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.3), rgba(217, 119, 6, 0.3));
+      border-color: #f59e0b;
+      color: #fde68a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.6);
+      animation: glowTag 1.5s infinite alternate;
+    }
+
+    @keyframes glowTag {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.04); }
+    }
+
+    /* Center Match Info / Stake Area */
+    .match-middle-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0;
+      z-index: 10;
+    }
+
+    .stake-banner {
+      background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.92), transparent);
+      padding: 4px 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stake-amount {
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    /* Player Area */
+    .player-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Rewarded Perks Bar (High CTR Features) */
+    .ad-perks-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+
+    .perk-btn {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      color: #fef08a;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    .perk-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, #1e293b, #334155);
+      box-shadow: 0 5px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .perk-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-color: rgba(255,255,255,0.1);
+    }
+
+    .ad-mini-pill {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      font-size: 8px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Action Controls Bar */
+    .actions-footer {
+      padding: 12px 16px 18px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(245, 158, 11, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    /* Stake Selector Chips Row */
+    .stake-selector-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stake-btn {
+      flex: 1;
+      height: 40px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .stake-btn.active {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #fff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.5), inset 0 1px 0 rgba(255,255,255,0.4);
+      transform: translateY(-2px);
+    }
+
+    .stake-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Tactile 3D Action Buttons */
+    .play-buttons-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn-action {
+      flex: 1;
+      height: 52px;
+      border-radius: 14px;
+      border: none;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-action::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 100%);
+      border-radius: 13px 13px 80px 80px;
+      pointer-events: none;
+    }
+
+    .btn-action:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(0.8);
+      box-shadow: none !important;
+      border-bottom-width: 0 !important;
+    }
+
+    .btn-hit {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #fff;
+      border-bottom: 5px solid #075985;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
+    }
+
+    .btn-hit:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+    }
+
+    .btn-stand {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border-bottom: 5px solid #047857;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-stand:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-deal {
+      width: 100%;
+      height: 54px;
+      font-size: 17px;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      border-bottom: 5px solid #b45309;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+      animation: pulseDeal 2s infinite alternate;
+    }
+
+    @keyframes pulseDeal {
+      0% { box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4); }
+      100% { box-shadow: 0 8px 25px rgba(245, 158, 11, 0.7); }
+    }
+
+    .btn-deal:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    /* Rank Progression Sub-Bar */
+    .rank-progression-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
+      border-bottom: 1.5px solid rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 15;
+    }
+
+    .rank-progression-bar:hover {
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.95), rgba(51, 65, 85, 0.9));
+      border-bottom-color: #fbbf24;
+    }
+
+    .rank-prog-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-prog-icon {
+      font-size: 20px;
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.6));
+    }
+
+    .rank-prog-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rank-prog-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fbbf24;
+      letter-spacing: 0.3px;
+    }
+
+    .rank-prog-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .rank-prog-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 140px;
+    }
+
+    .rank-meter-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .rank-meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .rank-road-btn-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #38bdf8;
+      white-space: nowrap;
+    }
+
+    /* Rank Road Tier Cards in Modal */
+    .rank-tier-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .rank-tier-card.current {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: #f59e0b;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .rank-tier-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.6);
+    }
+
+    .rank-tier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rank-tier-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-tier-badge-icon {
+      font-size: 24px;
+    }
+
+    .rank-tier-title-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rank-tier-title-name {
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .rank-tier-points-req {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .rank-tier-status-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+
+    .rank-tier-status-pill.current-pill {
+      background: #f59e0b;
+      color: #000;
+    }
+
+    .rank-tier-status-pill.unlocked-pill {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .rank-tier-status-pill.locked-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+    }
+
+    .rank-tier-perk-box {
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 5px 8px;
+      border-radius: 8px;
+      line-height: 1.35;
+    }
+
+    /* Locked state for Bots & Stakes */
+    .bot-card-select.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+
+    .stake-btn.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+      position: relative;
+    }
+
+    /* Modals & Overlays */
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.8), 0 0 25px rgba(245, 158, 11, 0.3);
+      transform: scale(0.9);
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+
+    .modal-overlay.active .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-icon-big {
+      font-size: 50px;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-ad-watch {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      color: #fff;
+      border: none;
+      border-bottom: 4px solid #991b1b;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 5px 16px rgba(239, 68, 68, 0.5);
+      animation: pulseGlow 1.5s infinite;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ad-watch:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.5); }
+      50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.9); }
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #94a3b8;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+
+    /* Video Ad Simulator Screen */
+    #ad-simulator-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #000;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    #ad-simulator-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ad-sim-header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .ad-sim-badge {
+      background: #f59e0b;
+      color: #000;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 4px;
+    }
+
+    .ad-sim-timer {
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ad-sim-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at center, #1e3a8a, #080d1a);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ad-sim-graphic {
+      width: 108px;
+      height: 108px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 54px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.5);
+      animation: float 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(-6px); }
+      100% { transform: translateY(8px); }
+    }
+
+    .ad-sim-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .ad-sim-subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+      max-width: 270px;
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+
+    .ad-sim-progress-track {
+      width: 82%;
+      height: 7px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .ad-sim-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.1s linear;
+    }
+
+    .ad-sim-footer {
+      padding: 18px;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Leaderboard Modal */
+    .leaderboard-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 14px 0;
+      text-align: left;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .lb-row.me {
+      background: rgba(2, 132, 199, 0.3);
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lb-rank-num {
+      width: 24px;
+      font-weight: 900;
+      font-size: 14px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    .lb-row:nth-child(1) .lb-rank-num { color: #f59e0b; font-size: 16px; }
+    .lb-row:nth-child(2) .lb-rank-num { color: #cbd5e1; font-size: 16px; }
+    .lb-row:nth-child(3) .lb-rank-num { color: #b45309; font-size: 16px; }
+
+    .lb-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .lb-name {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .lb-score {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+
+    /* Opponent Bot Selector */
+    .bot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .bot-card-select {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .bot-card-select.active {
+      background: rgba(2, 132, 199, 0.3);
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+      transform: scale(1.03);
+    }
+
+    .bot-card-select:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: var(--gold);
+    }
+
+    /* Banner Overlay Result */
+    .result-banner {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      background: rgba(15, 23, 42, 0.96);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 16px 32px;
+      text-align: center;
+      z-index: 35;
+      box-shadow: 0 14px 50px rgba(0,0,0,0.85);
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      min-width: 240px;
+    }
+
+    .result-banner.active {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    .result-banner.win {
+      border-color: #10b981;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.35), rgba(15, 23, 42, 0.98));
+      box-shadow: 0 0 40px rgba(16, 185, 129, 0.5);
+    }
+
+    .result-banner.lose {
+      border-color: #ef4444;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.35), rgba(15, 23, 42, 0.98));
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.5);
+    }
+
+    .result-banner.draw {
+      border-color: #f59e0b;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.35), rgba(15, 23, 42, 0.98));
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.5);
+    }
+
+    .result-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .result-subtitle {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    /* Confetti Canvas */
+    #fx-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-container">
+    <canvas id="fx-canvas"></canvas>
+    <div class="table-spotlight"></div>
+
+    <!-- Header: Player Profile, Streak, Rank Score & Tools -->
+    <header>
+      <div class="player-profile-mini">
+        <div class="player-avatar-mini" id="my-avatar">😎</div>
+        <div class="player-info-text">
+          <span class="player-name">Bạn (Chiến Thần)</span>
+          <span class="rank-badge-tag" id="rank-badge">🏆 Vàng III</span>
+        </div>
+      </div>
+
+      <div class="streak-display" id="streak-box">
+        <span class="streak-fire">🔥</span>
+        <span id="streak-count">x0 Thắng</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="rank-score-pill">
+          <span>⭐</span>
+          <span id="score-display">1,000</span>
+        </div>
+        <button class="icon-btn" id="btn-leaderboard" title="Bảng Xếp Hạng Facebook">🏆</button>
+        <button class="icon-btn" id="btn-sound-toggle" title="Âm thanh">🔊</button>
+      </div>
+    </header>
+
+    <!-- Rank Tier Progression Sub-Bar -->
+    <div class="rank-progression-bar" id="btn-rank-road" title="Bấm xem Con Đường Cấp Bậc">
+      <div class="rank-prog-left">
+        <div class="rank-prog-icon" id="prog-rank-icon">🏆</div>
+        <div class="rank-prog-text">
+          <div class="rank-prog-name" id="prog-rank-name">Vàng (Chiến Thần)</div>
+          <div class="rank-prog-sub" id="prog-rank-sub">1,000 / 1,300 Điểm</div>
+        </div>
+      </div>
+      <div class="rank-prog-right">
+        <div class="rank-meter-track">
+          <div class="rank-meter-fill" id="prog-rank-bar" style="width: 50%;"></div>
+        </div>
+        <span class="rank-road-btn-label">Cấp Bậc ❯</span>
+      </div>
+    </div>
+
+    <!-- Main Game Table Surface -->
+    <main class="table-board">
+      
+      <!-- Table Watermark Centerpiece -->
+      <div class="table-watermark">
+        <div class="wm-oval">
+          <span class="wm-stars">✦ ✦ ✦</span>
+          <span class="wm-brand">XÌ DÁCH PHỐ</span>
+          <span class="wm-sub">ĐẤU TRÍ RANK • META EDITION</span>
+        </div>
+      </div>
+
+      <!-- Center Stacked Deck -->
+      <div class="deck-center">
+        <span class="deck-icon">🃏</span>
+        <span class="deck-tag">XÌ DÁCH</span>
+      </div>
+
+      <!-- Dealer / Bot Area -->
+      <div class="dealer-section">
+        <div class="bot-profile-card" id="btn-change-bot" title="Bấm để đổi đối thủ!">
+          <div class="bot-avatar-wrap" id="bot-avatar">👴</div>
+          <div class="bot-name-col">
+            <span class="bot-name" id="bot-name">Bác Ba Tạp Hóa</span>
+            <span class="bot-title" id="bot-trait">Ăn chắc mặc bền (16đ là dằn)</span>
+          </div>
+          <span class="bot-change-pill">⇄ Đổi</span>
+        </div>
+
+        <!-- Speech Bubble for Trash Talk / Banter -->
+        <div class="speech-bubble" id="bot-speech" style="display: none;">
+          "Hôm nay mua thiếu tiền rau chưa trả đấy nhé!"
+        </div>
+
+        <!-- Dealer Cards Hand -->
+        <div class="cards-row" id="dealer-cards">
+          <!-- Dynamically generated cards -->
+        </div>
+
+        <div class="hand-score-tag" id="dealer-score-tag">
+          <span>Nhà cái:</span>
+          <strong id="dealer-score-text">?</strong>
+        </div>
+      </div>
+
+      <!-- Result Banner Popup in Center -->
+      <div class="result-banner" id="result-banner">
+        <div class="result-title" id="res-title">THẮNG LỚN!</div>
+        <div class="result-subtitle" id="res-subtitle">+100 Điểm Thách Đấu</div>
+      </div>
+
+      <!-- Match Middle Area (Stake & Status) -->
+      <div class="match-middle-zone">
+        <div class="stake-banner">
+          <span>Mức Thách Đấu:</span>
+          <span class="stake-amount" id="current-stake-text">50 Điểm</span>
+        </div>
+      </div>
+
+      <!-- Player Area -->
+      <div class="player-section">
+        
+        <!-- Ad Perks (High CTR Monetization Mechanics) -->
+        <div class="ad-perks-bar">
+          <button class="perk-btn" id="btn-peek-ad" title="Xem 1 lá bài úp của Bot để tính toán">
+            <span>👁️ Soi Lá Úp Bot</span>
+            <span class="ad-mini-pill">ADS</span>
+          </button>
+          <button class="perk-btn" id="btn-refill-points" title="Nhận 200 điểm tiếp tế miễn phí">
+            <span>🎁 Tiếp Tế Điểm</span>
+            <span class="ad-mini-pill">FREE</span>
+          </button>
+        </div>
+
+        <!-- Player Cards Hand -->
+        <div class="cards-row" id="player-cards">
+          <!-- Dynamically generated cards -->
+        </div>
+
+        <div class="hand-score-tag" id="player-score-tag">
+          <span>Điểm của bạn:</span>
+          <strong id="player-score-text">0</strong>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Footer Controls (Responsive Buttons) -->
+    <footer class="actions-footer">
+      
+      <!-- Stake Selector (Visible before dealing) -->
+      <div class="stake-selector-row" id="stake-selector">
+        <button class="stake-btn" data-stake="20">🪙 20 Điểm</button>
+        <button class="stake-btn active" data-stake="50">🪙 50 Điểm</button>
+        <button class="stake-btn" data-stake="100">🪙 100 Điểm</button>
+        <button class="stake-btn" data-stake="200">🪙 200 Điểm</button>
+      </div>
+
+      <!-- Deal Button (When round is ready to start) -->
+      <button class="btn-action btn-deal" id="btn-deal">
+        <span>🃏 BẮT ĐẦU VÁN MỚI</span>
+      </button>
+
+      <!-- Turn Actions (When round is in progress) -->
+      <div class="play-buttons-row" id="turn-actions" style="display: none;">
+        <button class="btn-action btn-hit" id="btn-hit">
+          <span>➕ Rút Bài</span>
+        </button>
+        <button class="btn-action btn-stand" id="btn-stand">
+          <span>✋ Dằn (Đủ Tuổi)</span>
+        </button>
+      </div>
+
+    </footer>
+
+    <!-- MODAL: CỨU QUẮC (Undo Bust Card - High Conversion Ad Opportunity) -->
+    <div class="modal-overlay" id="modal-bust-rescue">
+      <div class="modal-box">
+        <div class="modal-icon-big">💥</div>
+        <h3 class="modal-title" style="color: #ef4444;">Ối Dồi Ôi! Bị Quắc Rồi!</h3>
+        <p class="modal-desc" id="bust-desc">
+          Lá bài vừa rút làm bạn vượt quá 21 điểm! Bạn có muốn cứu vãn ván bài này không?
+        </p>
+        <div class="modal-buttons">
+          <button class="btn-ad-watch" id="btn-do-rescue">
+            <span>📺 Xem Video 5s: CỨU QUẮC (Hồi Lại Lá)</span>
+          </button>
+          <button class="btn-secondary" id="btn-accept-bust">
+            <span>Chấp nhận thua (-điểm)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: BẢO VỆ CHUỖI THẮNG (Streak Shield) -->
+    <div class="modal-overlay" id="modal-streak-shield">
+      <div class="modal-box">
+        <div class="modal-icon-big">🛡️</div>
+        <h3 class="modal-title" style="color: #f59e0b;">Bảo Vệ Chuỗi Thắng!</h3>
+        <p class="modal-desc" id="streak-shield-desc">
+          Bạn đang có chuỗi thắng 🔥 x3! Đừng để một ván đen đủi làm tụt hạng Rank!
+        </p>
+        <div class="modal-buttons">
+          <button class="btn-ad-watch" id="btn-use-shield">
+            <span>📺 Xem Video 5s: BẢO VỆ CHUỖI THẮNG</span>
+          </button>
+          <button class="btn-secondary" id="btn-skip-shield">
+            <span>Mất chuỗi thắng</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: LEADERBOARD FACEBOOK MOCK -->
+    <div class="modal-overlay" id="modal-leaderboard">
+      <div class="modal-box">
+        <div class="modal-icon-big">🏆</div>
+        <h3 class="modal-title">Bảng Xếp Hạng Bạn Bè</h3>
+        <p class="modal-desc" style="margin-bottom: 6px;">Cạnh tranh Rank Xì Dách cùng hội bạn bè Facebook!</p>
+        
+        <div class="leaderboard-list" id="lb-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <button class="btn-secondary" style="width: 100%; margin-top: 8px;" id="btn-close-lb">
+          Đóng
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: CHỌN ĐỐI THỦ AI BOT -->
+    <div class="modal-overlay" id="modal-bot-select">
+      <div class="modal-box">
+        <div class="modal-icon-big">👥</div>
+        <h3 class="modal-title">Chọn Nhân Vật Đối Thủ</h3>
+        <p class="modal-desc">Mỗi nhân vật có lối chơi và yêu cầu cấp bậc để khiêu chiến!</p>
+        
+        <div class="bot-grid" id="bot-selection-grid">
+          <!-- Generated by JS -->
+        </div>
+
+        <button class="btn-secondary" style="width: 100%; margin-top: 6px;" id="btn-close-bots">
+          Xác Nhận
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: HỆ THỐNG CẤP BẬC / CON ĐƯỜNG DANH VỌNG -->
+    <div class="modal-overlay" id="modal-rank-road">
+      <div class="modal-box" style="max-width: 420px; max-height: 85vh; display: flex; flex-direction: column;">
+        <div class="modal-icon-big" style="margin-bottom: 2px;">🎖️</div>
+        <h3 class="modal-title">Hệ Thống Cấp Bậc Rank</h3>
+        <p class="modal-desc" style="margin-bottom: 10px;">Thắng ván nhận điểm thách đấu để thăng hạng và mở khóa đặc quyền mới!</p>
+        
+        <div class="rank-road-list" id="rank-road-list" style="overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; text-align: left; padding-right: 4px;">
+          <!-- Dynamically generated tiers -->
+        </div>
+
+        <button class="btn-secondary" style="width: 100%; margin-top: 10px;" id="btn-close-rank-road">
+          Đóng
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: CHÚC MỪNG THĂNG HẠNG! -->
+    <div class="modal-overlay" id="modal-rank-up">
+      <div class="modal-box" style="border-color: #10b981; background: radial-gradient(circle, #064e3b 0%, #0f172a 90%);">
+        <div class="rank-up-burst" style="font-size: 64px; animation: popIn 0.5s ease;" id="rank-up-icon">💎</div>
+        <h2 class="modal-title" style="color: #34d399; font-size: 22px; margin-top: 6px;">🎉 THĂNG HẠNG THÀNH CÔNG!</h2>
+        <div style="font-size: 15px; font-weight: 900; color: #fef08a; margin: 4px 0 8px;" id="rank-up-name">BẠCH KIM (Cao Thủ Phố)</div>
+        <p class="modal-desc" id="rank-up-desc" style="color: #e2e8f0; font-size: 13px;">
+          Chúc mừng bạn đã vươn lên nấc thang mới!
+        </p>
+        <div style="background: rgba(0,0,0,0.4); border: 1px dashed #34d399; border-radius: 12px; padding: 10px; margin-bottom: 14px; font-size: 12px; color: #a7f3d0; text-align: left;" id="rank-up-perks">
+          ✓ Mở khóa đặc quyền mới
+        </div>
+        <button class="btn-action btn-deal" style="width: 100%; height: 48px;" id="btn-rank-up-confirm">
+          <span>NHẬN NGAY & TIẾP TỤC ❯</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- FULLSCREEN REWARDED AD SIMULATOR -->
+    <div id="ad-simulator-screen">
+      <div class="ad-sim-header">
+        <span class="ad-sim-badge">QUẢNG CÁO TÀI TRỢ</span>
+        <div class="ad-sim-timer">
+          <span>Thưởng sau:</span>
+          <span id="ad-countdown-sec">5</span>s
+        </div>
+      </div>
+      <div class="ad-sim-body">
+        <div class="ad-sim-graphic" id="ad-icon">🎮</div>
+        <h2 class="ad-sim-title" id="ad-title">Cờ Tướng Phố - Chơi Ngay!</h2>
+        <p class="ad-sim-subtitle">Hơn 1.000.000 cờ thủ đang so tài trên Facebook Gaming. Tải ngay hôm nay!</p>
+        <div class="ad-sim-progress-track">
+          <div class="ad-sim-progress-bar" id="ad-progress-bar"></div>
+        </div>
+      </div>
+      <div class="ad-sim-footer">
+        <button class="btn-secondary" id="btn-claim-ad-reward" style="display: none; background: #10b981; color: #fff; font-weight: 800; border: none; padding: 10px 24px;">
+          ✓ Nhận Thưởng Ngay
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* =========================================================
+       XÌ DÁCH PHỐ - ENGINE LÕI & CƠ CHẾ ADS MONETIZATION
+       Phù hợp 100% chính sách duyệt Meta Instant Games & Facebook
+       ========================================================= */
+
+    // --- Web Audio API Synthesizer (100% Offline, không lỗi file ngoài) ---
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playDeal() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, t);
+        osc.frequency.exponentialRampToValueAtTime(110, t + 0.12);
+        gain.gain.setValueAtTime(0.35, t);
+        gain.gain.linearRampToValueAtTime(0.01, t + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.12);
+      }
+
+      playFlip() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, t);
+        osc.frequency.exponentialRampToValueAtTime(680, t + 0.09);
+        gain.gain.setValueAtTime(0.25, t);
+        gain.gain.linearRampToValueAtTime(0.01, t + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.09);
+      }
+
+      playBust() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(320, t);
+        osc.frequency.exponentialRampToValueAtTime(75, t + 0.45);
+        gain.gain.setValueAtTime(0.3, t);
+        gain.gain.linearRampToValueAtTime(0.01, t + 0.45);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.45);
+      }
+
+      playWin() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [261.63, 329.63, 392.00, 523.25, 659.25]; // C4, E4, G4, C5, E5
+        notes.forEach((freq, i) => {
+          const t = this.ctx.currentTime + (i * 0.08);
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.28, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.28);
+        });
+      }
+
+      playSparkle() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const chords = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+        chords.forEach((freq, idx) => {
+          const t = this.ctx.currentTime + (idx * 0.05);
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.22, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.25);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // --- AI BOT CHARACTERS DEFINITIONS ---
+    const BOT_CHARACTERS = [
+      {
+        id: 'bac_ba',
+        name: 'Bác Ba Tạp Hóa',
+        avatar: '👴',
+        trait: 'Ăn chắc mặc bền (16đ là dằn)',
+        risk: 'low',
+        minStand: 16,
+        requiredRankName: 'Đồng',
+        minRankPoints: 0,
+        quotes: {
+          start: [
+            "Hôm nay mua thiếu tiền rau chưa trả đấy nhé!",
+            "Cứ từ từ, gừng càng già càng cay con ơi!",
+            "Tuổi trẻ hay nôn nóng, bác là bác cứ chắc ăn."
+          ],
+          playerHit: [
+            "Lại rút nữa à? Coi chừng quắc nha con!",
+            "Tham thì thâm đấy, đừng bảo bác không nhắc!"
+          ],
+          playerBust: [
+            "Thấy chưa! Bác nói có sai đâu, quắc rồi!",
+            "Haha, nộp điểm thách đấu đây mua thêm bao gạo!"
+          ],
+          botWin: [
+            "Tuổi trẻ chưa trải sự đời con ạ!",
+            "Cảm ơn nhé, tối nay bác làm lon bia ăn mừng!"
+          ],
+          botLose: [
+            "Ấy dà, ván này bác lỡ tay tính nhầm!",
+            "Mày đợi đấy con, ván sau bác gỡ lại!"
+          ]
+        }
+      },
+      {
+        id: 'tuan_gay',
+        name: 'Tuấn "Gáy Sớm"',
+        avatar: '😎',
+        trait: 'Liều mạng (17đ vẫn thích rút)',
+        risk: 'high',
+        minStand: 18,
+        requiredRankName: 'Bạc',
+        minRankPoints: 300,
+        quotes: {
+          start: [
+            "Ván này anh dằn mặt chú em trong 3 nốt nhạc!",
+            "Nhìn mặt uy tín thế này chú em dám theo không?",
+            "Đen thôi đỏ quên đi, tuổi trẻ là phải rút!"
+          ],
+          playerHit: [
+            "Rút mạnh tay lên sợ gì vết bẩn!",
+            "Run tay à em trai? Rút con Át cho anh xem nào!"
+          ],
+          playerBust: [
+            "Gà! Trình này về chơi bắn bi đi em trai ơi!",
+            "Đã bảo rồi, bớt tham thì đã không quắc!"
+          ],
+          botWin: [
+            "Trình này làm sao cản bước anh leo Top 1 Facebook!",
+            "Gáy lên nào! Anh chấp chú em ván sau đấy!"
+          ],
+          botLose: [
+            "Mạng lag tí thôi, tí anh bật mode nghiêm túc!",
+            "Nhả cho chú em 1 ván đỡ khóc đấy!"
+          ]
+        }
+      },
+      {
+        id: 'co_bay',
+        name: 'Cô Bảy Vịt Lộn',
+        avatar: '👵',
+        trait: 'Hệ tâm linh (Rút theo ngày chẵn/lẻ)',
+        risk: 'medium',
+        minStand: 16,
+        requiredRankName: 'Vàng',
+        minRankPoints: 700,
+        quotes: {
+          start: [
+            "Ăn hột vịt lộn xả xui chưa cưng mà đòi đấu?",
+            "Linh tính mách bảo hôm nay cô Bảy lộc lá đầy nhà!",
+            "Bước chân trái ra cửa, ván này cô bốc con 5!"
+          ],
+          playerHit: [
+            "Linh tính mách bảo cưng sắp bốc phải con K già!",
+            "Khấn thần bài chưa mà dám rút thế cưng?"
+          ],
+          playerBust: [
+            "Úi xời, vía cưng nặng quá quắc luôn kìa!",
+            "Chị bảo rồi, hột vịt lộn chưa ăn thì sao mà đỏ!"
+          ],
+          botWin: [
+            "Điểm Rank về túi chị như nước sông Đà nha!",
+            "Tâm linh không đùa được đâu em ơi!"
+          ],
+          botLose: [
+            "Chắc sáng nay ra đường gặp người vía nặng rồi!",
+            "Đổi nọc bài đi cô Bảy không tin là thua đâu!"
+          ]
+        }
+      },
+      {
+        id: 'dai_gia',
+        name: 'Đại Gia Phố Huyện',
+        avatar: '🎩',
+        trait: 'Lắm điểm nhiều cúp (Tính xác suất)',
+        risk: 'pro',
+        minStand: 17,
+        requiredRankName: 'Bạch Kim',
+        minRankPoints: 1300,
+        quotes: {
+          start: [
+            "Anh không thiếu gì ngoài điểm Rank, chịu nổi nhiệt không?",
+            "Chơi vui là chính, điểm rank với anh chỉ là con số!",
+            "Ván này chú em thích mức điểm bao nhiêu anh chiều!"
+          ],
+          playerHit: [
+            "Được! Dám nghĩ dám làm, anh thích phong cách này!",
+            "Cứ tự tin rút, có chơi có chịu!"
+          ],
+          playerBust: [
+            "Tiếc thế chú em! Học phí ván này anh nhận nhé!",
+            "Bài toán xác suất không dành cho người nôn nóng!"
+          ],
+          botWin: [
+            "Đẳng cấp nó là mãi mãi chú em ạ!",
+            "Thắng làm vua, thua thì xem ads nhận tiếp tế nhé!"
+          ],
+          botLose: [
+            "Hay đấy! Coi như anh boa cho chú em ly cà phê sáng!",
+            "Khá lắm, lâu rồi mới có người làm anh bớt giàu!"
+          ]
+        }
+      }
+    ];
+
+    // --- RANK TIERS & PROGRESSION ---
+    const RANK_TIERS = [
+      {
+        id: 'dong',
+        name: 'Đồng (Tân Thủ)',
+        shortName: 'Đồng',
+        icon: '🥉',
+        min: 0,
+        max: 299,
+        badgeColor: '#cd7f32',
+        unlockedBotId: 'bac_ba',
+        unlockedStake: 20,
+        perk: 'Mở khóa Bác Ba Tạp Hóa & Mức thách đấu 20đ'
+      },
+      {
+        id: 'bac',
+        name: 'Bạc (Thực Tập)',
+        shortName: 'Bạc',
+        icon: '🥈',
+        min: 300,
+        max: 699,
+        badgeColor: '#cbd5e1',
+        unlockedBotId: 'tuan_gay',
+        unlockedStake: 50,
+        perk: 'Mở khóa Tuấn "Gáy Sớm" & Mức thách đấu 50đ'
+      },
+      {
+        id: 'vang',
+        name: 'Vàng (Chiến Thần)',
+        shortName: 'Vàng',
+        icon: '🏆',
+        min: 700,
+        max: 1299,
+        badgeColor: '#f59e0b',
+        unlockedBotId: 'co_bay',
+        unlockedStake: 100,
+        perk: 'Mở khóa Cô Bảy Vịt Lộn & Mức thách đấu 100đ'
+      },
+      {
+        id: 'bach_kim',
+        name: 'Bạch Kim (Cao Thủ)',
+        shortName: 'Bạch Kim',
+        icon: '💎',
+        min: 1300,
+        max: 2199,
+        badgeColor: '#38bdf8',
+        unlockedBotId: 'dai_gia',
+        unlockedStake: 200,
+        perk: 'Mở khóa Đại Gia Phố Huyện & Mức thách đấu 200đ'
+      },
+      {
+        id: 'kim_cuong',
+        name: 'Kim Cương (Bậc Thầy)',
+        shortName: 'Kim Cương',
+        icon: '👑',
+        min: 2200,
+        max: 3499,
+        badgeColor: '#a855f7',
+        unlockedBotId: null,
+        unlockedStake: 200,
+        perk: 'Huy hiệu Kim Cương tỏa sáng & Thưởng Thắng +20%'
+      },
+      {
+        id: 'thach_dau',
+        name: 'Thách Đấu (Huyền Thoại)',
+        shortName: 'Thách Đấu',
+        icon: '🔥',
+        min: 3500,
+        max: Infinity,
+        badgeColor: '#ef4444',
+        unlockedBotId: null,
+        unlockedStake: 200,
+        perk: 'Vương miện Huyền Thoại & Top 1 Facebook Gaming'
+      }
+    ];
+
+    // --- GAME ENGINE STATE ---
+    const GameState = {
+      score: 1000,
+      streak: 0,
+      stake: 50,
+      currentBot: BOT_CHARACTERS[2], // Cô Bảy Vịt Lộn (mở từ Rank Vàng 700đ)
+      currentTierId: 'vang',
+      deck: [],
+      playerCards: [],
+      dealerCards: [],
+      roundActive: false,
+      turn: 'idle', // 'idle', 'dealing', 'player', 'dealer', 'resolving'
+      lastBustCard: null,
+      canRescueBust: true,
+      hasPeeked: false,
+      friendsLeaderboard: [
+        { name: "Tuấn 'Gáy Sớm'", score: 2850, avatar: "😎", rank: "Kim Cương" },
+        { name: "Hương Bé Bỏng (Bạn bè)", score: 1950, avatar: "👧", rank: "Bạch Kim" },
+        { name: "Đại Gia Phố Huyện", score: 1800, avatar: "🎩", rank: "Bạch Kim" },
+        { name: "Bạn (Chiến Thần)", score: 1000, avatar: "😎", rank: "Vàng", isMe: true },
+        { name: "Nam Shipper (Bạn bè)", score: 920, avatar: "🛵", rank: "Vàng" },
+        { name: "Cô Bảy Vịt Lộn", score: 750, avatar: "👵", rank: "Vàng" },
+        { name: "Bác Ba Tạp Hóa", score: 580, avatar: "👴", rank: "Bạc" }
+      ]
+    };
+
+    // --- DECK & CARD CREATION ---
+    const SUITS = [
+      { symbol: '♠', name: 'S', color: 'black' },
+      { symbol: '♣', name: 'C', color: 'black' },
+      { symbol: '♦', name: 'D', color: 'red' },
+      { symbol: '♥', name: 'H', color: 'red' }
+    ];
+
+    const RANKS = [
+      { label: '2', val: 2 },
+      { label: '3', val: 3 },
+      { label: '4', val: 4 },
+      { label: '5', val: 5 },
+      { label: '6', val: 6 },
+      { label: '7', val: 7 },
+      { label: '8', val: 8 },
+      { label: '9', val: 9 },
+      { label: '10', val: 10 },
+      { label: 'J', val: 10 },
+      { label: 'Q', val: 10 },
+      { label: 'K', val: 10 },
+      { label: 'A', val: 1 }
+    ];
+
+    function createFreshDeck() {
+      const deck = [];
+      let cardIdx = 0;
+      for (const s of SUITS) {
+        for (const r of RANKS) {
+          cardIdx++;
+          deck.push({
+            id: `card_${cardIdx}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+            suit: s.symbol,
+            suitName: s.name,
+            color: s.color,
+            label: r.label,
+            baseVal: r.val,
+            isAce: r.label === 'A'
+          });
+        }
+      }
+      // Fisher-Yates shuffle
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    /* =========================================================
+       XÌ DÁCH RULES CALCULATION (CHUẨN LUẬT VIỆT NAM)
+       - Xì Bàng (A-A)
+       - Xì Dách (A + 10/J/Q/K)
+       - Ngũ Linh (5 lá <= 21)
+       - Đủ tuổi: Người chơi >= 16 điểm; Nhà cái >= 15 điểm
+       - Quắc: > 21 điểm
+       ========================================================= */
+    function evaluateHand(cards, isDealer = false) {
+      if (!cards || cards.length === 0) {
+        return { score: 0, status: 'empty', label: '0 điểm', canStand: false };
+      }
+
+      const count = cards.length;
+      const aceCount = cards.filter(c => c.isAce).length;
+
+      // 1. Xét 2 lá đầu tiên (Đặc biệt)
+      if (count === 2) {
+        if (aceCount === 2) {
+          return { score: 22, status: 'xibang', label: 'XÌ BÀNG! 🌟', tier: 100, canStand: true };
+        }
+        if (aceCount === 1) {
+          const other = cards.find(c => !c.isAce);
+          if (other && other.baseVal === 10) {
+            return { score: 21, status: 'xidach', label: 'XÌ DÁCH! ⚡', tier: 90, canStand: true };
+          }
+        }
+      }
+
+      // 2. Tính điểm linh hoạt cho Át
+      let nonAceSum = 0;
+      cards.forEach(c => {
+        if (!c.isAce) nonAceSum += c.baseVal;
+      });
+
+      let possibleScores = [nonAceSum];
+      for (let i = 0; i < aceCount; i++) {
+        const nextScores = [];
+        const aceValues = (count <= 3) ? [11, 10, 1] : [10, 1];
+        possibleScores.forEach(s => {
+          aceValues.forEach(av => {
+            nextScores.push(s + av);
+          });
+        });
+        possibleScores = Array.from(new Set(nextScores));
+      }
+
+      const validScores = possibleScores.filter(s => s <= 21);
+      let bestScore = 0;
+      if (validScores.length > 0) {
+        bestScore = Math.max(...validScores);
+      } else {
+        bestScore = Math.min(...possibleScores);
+      }
+
+      // 3. Xét Ngũ Linh (5 lá và <= 21 điểm)
+      if (count === 5 && bestScore <= 21) {
+        return {
+          score: bestScore,
+          status: 'ngulinh',
+          label: `NGŨ LINH (${bestScore}đ) 👑`,
+          tier: 80,
+          canStand: true
+        };
+      }
+
+      // 4. Xét Quắc (> 21 điểm)
+      if (bestScore > 21) {
+        return {
+          score: bestScore,
+          status: 'bust',
+          label: `QUẮC (${bestScore}đ) 💥`,
+          tier: 10,
+          canStand: false
+        };
+      }
+
+      // 5. Xét Đủ tuổi / Dằn non
+      const minAge = isDealer ? 15 : 16;
+      if (bestScore < minAge) {
+        return {
+          score: bestScore,
+          status: 'non',
+          label: `${bestScore}đ (Dằn Non < ${minAge})`,
+          tier: 20,
+          canStand: false
+        };
+      }
+
+      return {
+        score: bestScore,
+        status: 'valid',
+        label: `${bestScore} điểm`,
+        tier: 30 + bestScore,
+        canStand: true
+      };
+    }
+
+    // --- DOM ELEMENTS CACHE ---
+    const dom = {
+      scoreDisplay: document.getElementById('score-display'),
+      streakDisplay: document.getElementById('streak-count'),
+      rankBadge: document.getElementById('rank-badge'),
+      currentStakeText: document.getElementById('current-stake-text'),
+      
+      dealerCards: document.getElementById('dealer-cards'),
+      dealerScoreText: document.getElementById('dealer-score-text'),
+      dealerScoreTag: document.getElementById('dealer-score-tag'),
+      
+      playerCards: document.getElementById('player-cards'),
+      playerScoreText: document.getElementById('player-score-text'),
+      playerScoreTag: document.getElementById('player-score-tag'),
+
+      botName: document.getElementById('bot-name'),
+      botTrait: document.getElementById('bot-trait'),
+      botAvatar: document.getElementById('bot-avatar'),
+      botSpeech: document.getElementById('bot-speech'),
+
+      stakeSelector: document.getElementById('stake-selector'),
+      turnActions: document.getElementById('turn-actions'),
+      btnDeal: document.getElementById('btn-deal'),
+      btnHit: document.getElementById('btn-hit'),
+      btnStand: document.getElementById('btn-stand'),
+
+      btnPeekAd: document.getElementById('btn-peek-ad'),
+      btnRefillPoints: document.getElementById('btn-refill-points'),
+      btnLeaderboard: document.getElementById('btn-leaderboard'),
+      btnSoundToggle: document.getElementById('btn-sound-toggle'),
+      btnChangeBot: document.getElementById('btn-change-bot'),
+
+      resultBanner: document.getElementById('result-banner'),
+      resTitle: document.getElementById('res-title'),
+      resSubtitle: document.getElementById('res-subtitle'),
+
+      modalBustRescue: document.getElementById('modal-bust-rescue'),
+      btnDoRescue: document.getElementById('btn-do-rescue'),
+      btnAcceptBust: document.getElementById('btn-accept-bust'),
+      bustDesc: document.getElementById('bust-desc'),
+
+      modalStreakShield: document.getElementById('modal-streak-shield'),
+      btnUseShield: document.getElementById('btn-use-shield'),
+      btnSkipShield: document.getElementById('btn-skip-shield'),
+      streakShieldDesc: document.getElementById('streak-shield-desc'),
+
+      modalLeaderboard: document.getElementById('modal-leaderboard'),
+      lbList: document.getElementById('lb-list'),
+      btnCloseLb: document.getElementById('btn-close-lb'),
+
+      modalBotSelect: document.getElementById('modal-bot-select'),
+      botSelectionGrid: document.getElementById('bot-selection-grid'),
+      btnCloseBots: document.getElementById('btn-close-bots'),
+
+      btnRankRoad: document.getElementById('btn-rank-road'),
+      progRankIcon: document.getElementById('prog-rank-icon'),
+      progRankName: document.getElementById('prog-rank-name'),
+      progRankSub: document.getElementById('prog-rank-sub'),
+      progRankBar: document.getElementById('prog-rank-bar'),
+
+      modalRankRoad: document.getElementById('modal-rank-road'),
+      rankRoadList: document.getElementById('rank-road-list'),
+      btnCloseRankRoad: document.getElementById('btn-close-rank-road'),
+
+      modalRankUp: document.getElementById('modal-rank-up'),
+      rankUpIcon: document.getElementById('rank-up-icon'),
+      rankUpName: document.getElementById('rank-up-name'),
+      rankUpDesc: document.getElementById('rank-up-desc'),
+      rankUpPerks: document.getElementById('rank-up-perks'),
+      btnRankUpConfirm: document.getElementById('btn-rank-up-confirm'),
+
+      adScreen: document.getElementById('ad-simulator-screen'),
+      adCountdown: document.getElementById('ad-countdown-sec'),
+      adProgressBar: document.getElementById('ad-progress-bar'),
+      btnClaimReward: document.getElementById('btn-claim-ad-reward'),
+      adTitle: document.getElementById('ad-title'),
+      adIcon: document.getElementById('ad-icon')
+    };
+
+    // --- BOT DIALOGUE HELPER ---
+    let speechTimeout = null;
+    function showBotSpeech(text, duration = 3200) {
+      if (speechTimeout) clearTimeout(speechTimeout);
+      dom.botSpeech.textContent = `"${text}"`;
+      dom.botSpeech.style.display = 'block';
+      speechTimeout = setTimeout(() => {
+        dom.botSpeech.style.display = 'none';
+      }, duration);
+    }
+
+    function getRandomQuote(category) {
+      const quotes = GameState.currentBot.quotes[category];
+      if (!quotes || quotes.length === 0) return "...";
+      return quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    // --- CASINO-GRADE CARD FACE GENERATORS ---
+    function getCardFaceHTML(card) {
+      let centerHTML = '';
+      if (card.label === 'A') {
+        centerHTML = `<div class="card-ace-emblem">${card.suit}</div>`;
+      } else if (card.label === 'K') {
+        centerHTML = `
+          <div class="card-royal-emblem">
+            <span class="royal-crown">🤴</span>
+            <span class="royal-suit-badge">${card.suit}</span>
+          </div>`;
+      } else if (card.label === 'Q') {
+        centerHTML = `
+          <div class="card-royal-emblem">
+            <span class="royal-crown">👑</span>
+            <span class="royal-suit-badge">${card.suit}</span>
+          </div>`;
+      } else if (card.label === 'J') {
+        centerHTML = `
+          <div class="card-royal-emblem">
+            <span class="royal-crown">⚔️</span>
+            <span class="royal-suit-badge">${card.suit}</span>
+          </div>`;
+      } else {
+        centerHTML = `<div class="card-center-suit">${card.suit}</div>`;
+      }
+
+      return `
+        <div class="card-inner-frame">
+          <div class="card-top">
+            <span class="card-val">${card.label}</span>
+            <span class="card-suit-mini">${card.suit}</span>
+          </div>
+          ${centerHTML}
+          <div class="card-bottom">
+            <span class="card-val">${card.label}</span>
+            <span class="card-suit-mini">${card.suit}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function getCardBackHTML(isPeeked, card) {
+      if (isPeeked) {
+        return `
+          <div class="card-back-pattern xray">
+            <div class="xray-hint">👁️ ${card.label}${card.suit}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="card-back-pattern">
+          <div class="card-back-frame">
+            <div class="card-back-star">★</div>
+            <div class="card-back-label">XÌ DÁCH</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- RENDER & SYNC CARDS TO DOM (SMOOTH & ZERO JITTER) ---
+    function createCardElement(card, isFacedown = false, isPeeked = false, animClass = '') {
+      const cardEl = document.createElement('div');
+      cardEl.dataset.cardId = card.id;
+      cardEl.className = `card-item ${card.color} ${isFacedown ? 'facedown' : ''} ${isPeeked ? 'xray-peek' : ''} ${animClass}`;
+      
+      if (isFacedown) {
+        cardEl.innerHTML = getCardBackHTML(isPeeked, card);
+      } else {
+        cardEl.innerHTML = getCardFaceHTML(card);
+      }
+
+      // Remove animation class after it finishes so it never re-triggers or flickers
+      cardEl.addEventListener('animationend', (e) => {
+        if (e.animationName === 'dealFlyToPlayer' || e.animationName === 'dealFlyToDealer' || e.animationName === 'flipCardOpen') {
+          cardEl.classList.remove('deal-to-player', 'deal-to-dealer', 'flip-open');
+        }
+      });
+
+      return cardEl;
+    }
+
+    function syncHandDOM(container, cards, isDealer) {
+      const existingEls = Array.from(container.children);
+      const existingMap = new Map();
+      existingEls.forEach(el => {
+        if (el.dataset.cardId) {
+          existingMap.set(el.dataset.cardId, el);
+        }
+      });
+
+      const currentIds = new Set(cards.map(c => c.id));
+
+      // Remove cards that are no longer present (e.g., Cứu Quắc)
+      existingEls.forEach(el => {
+        if (!currentIds.has(el.dataset.cardId)) {
+          el.classList.add('card-exit');
+          setTimeout(() => el.remove(), 260);
+        }
+      });
+
+      // Insert new cards or smoothly update state of existing ones
+      cards.forEach((c, index) => {
+        const isFacedown = (isDealer && (GameState.turn === 'player' || GameState.turn === 'dealing') && index === 1 && !GameState.hasPeeked);
+        const isPeeked = (isDealer && (GameState.turn === 'player' || GameState.turn === 'dealing') && index === 1 && GameState.hasPeeked);
+
+        if (existingMap.has(c.id)) {
+          const el = existingMap.get(c.id);
+          const wasFacedown = el.classList.contains('facedown');
+
+          // Smoothly reveal facedown card with 3D flip animation
+          if (wasFacedown && !isFacedown) {
+            el.classList.add('flip-open');
+            setTimeout(() => {
+              el.className = `card-item ${c.color} ${isPeeked ? 'xray-peek' : ''} flip-open`;
+              el.innerHTML = getCardFaceHTML(c);
+            }, 180);
+          } else if (isFacedown && isPeeked && !el.classList.contains('xray-peek')) {
+            el.classList.add('xray-peek');
+            el.innerHTML = getCardBackHTML(true, c);
+          }
+        } else {
+          // Brand new card: animate smoothly from deck!
+          const animClass = isDealer ? 'deal-to-dealer' : 'deal-to-player';
+          const el = createCardElement(c, isFacedown, isPeeked, animClass);
+          container.appendChild(el);
+        }
+      });
+    }
+
+    function updateCardsUI() {
+      // 1. Sync Dealer DOM incrementally
+      syncHandDOM(dom.dealerCards, GameState.dealerCards, true);
+      const dealerEval = evaluateHand(GameState.dealerCards, true);
+
+      // Update dealer score tag
+      if (GameState.turn === 'player' || GameState.turn === 'dealing') {
+        const visibleCard = GameState.dealerCards[0];
+        dom.dealerScoreText.textContent = visibleCard ? `${visibleCard.label} + ?` : '?';
+        dom.dealerScoreTag.className = 'hand-score-tag';
+      } else {
+        dom.dealerScoreText.textContent = dealerEval.label;
+        if (dealerEval.status === 'bust') dom.dealerScoreTag.className = 'hand-score-tag bust';
+        else if (dealerEval.status === 'xibang' || dealerEval.status === 'xidach' || dealerEval.status === 'ngulinh') {
+          dom.dealerScoreTag.className = 'hand-score-tag gold';
+        } else {
+          dom.dealerScoreTag.className = 'hand-score-tag';
+        }
+      }
+
+      // 2. Sync Player DOM incrementally
+      syncHandDOM(dom.playerCards, GameState.playerCards, false);
+      const playerEval = evaluateHand(GameState.playerCards, false);
+
+      dom.playerScoreText.textContent = playerEval.label;
+      if (playerEval.status === 'bust') {
+        dom.playerScoreTag.className = 'hand-score-tag bust';
+      } else if (playerEval.status === 'xibang' || playerEval.status === 'xidach' || playerEval.status === 'ngulinh') {
+        dom.playerScoreTag.className = 'hand-score-tag gold';
+      } else {
+        dom.playerScoreTag.className = 'hand-score-tag';
+      }
+
+      // 3. Update Hit / Stand Button Status
+      if (GameState.turn === 'player') {
+        dom.btnHit.disabled = (GameState.playerCards.length >= 5 || playerEval.status === 'bust');
+        dom.btnStand.disabled = !playerEval.canStand;
+        if (!playerEval.canStand) {
+          dom.btnStand.title = "Chưa đủ 16 điểm để dằn!";
+        } else {
+          dom.btnStand.title = "Dằn bài";
+        }
+        dom.btnPeekAd.disabled = GameState.hasPeeked;
+      }
+
+      updateRankBadge();
+    }
+
+    function getCurrentRankTier(score = GameState.score) {
+      for (let i = RANK_TIERS.length - 1; i >= 0; i--) {
+        if (score >= RANK_TIERS[i].min) {
+          return RANK_TIERS[i];
+        }
+      }
+      return RANK_TIERS[0];
+    }
+
+    function checkRankProgression(oldScore, newScore) {
+      const oldTier = getCurrentRankTier(oldScore);
+      const newTier = getCurrentRankTier(newScore);
+      if (newTier.min > oldTier.min) {
+        setTimeout(() => {
+          showRankUpModal(newTier);
+        }, 900);
+      }
+      GameState.currentTierId = newTier.id;
+    }
+
+    function showRankUpModal(tier) {
+      sfx.playSparkle();
+      sfx.playWin();
+      triggerConfetti();
+
+      dom.rankUpIcon.textContent = tier.icon;
+      dom.rankUpName.textContent = tier.name;
+      dom.rankUpName.style.color = tier.badgeColor;
+      dom.rankUpDesc.textContent = `Chúc mừng bạn đã xuất sắc đạt ${GameState.score.toLocaleString()} điểm thách đấu!`;
+      dom.rankUpPerks.innerHTML = `
+        <strong>Đặc quyền mở khóa:</strong><br>
+        🎁 ${tier.perk}
+      `;
+      dom.modalRankUp.classList.add('active');
+    }
+
+    function updateRankBadge() {
+      dom.scoreDisplay.textContent = GameState.score.toLocaleString();
+      dom.streakDisplay.textContent = `x${GameState.streak} Thắng`;
+
+      const curRank = getCurrentRankTier();
+      dom.rankBadge.textContent = `${curRank.icon} ${curRank.name}`;
+      dom.rankBadge.style.color = curRank.badgeColor;
+
+      // Update Progression Sub-Bar
+      const curIndex = RANK_TIERS.findIndex(t => t.id === curRank.id);
+      const nextTier = RANK_TIERS[curIndex + 1];
+
+      dom.progRankIcon.textContent = curRank.icon;
+      dom.progRankName.textContent = curRank.name;
+      dom.progRankName.style.color = curRank.badgeColor;
+
+      if (nextTier) {
+        const range = nextTier.min - curRank.min;
+        const progress = Math.min(100, Math.max(0, ((GameState.score - curRank.min) / range) * 100));
+        dom.progRankBar.style.width = `${progress}%`;
+        const needed = Math.max(0, nextTier.min - GameState.score);
+        dom.progRankSub.textContent = `${GameState.score.toLocaleString()} / ${nextTier.min.toLocaleString()}đ (Còn ${needed.toLocaleString()}đ lên ${nextTier.shortName})`;
+      } else {
+        dom.progRankBar.style.width = '100%';
+        dom.progRankSub.textContent = `${GameState.score.toLocaleString()}đ (Cấp Tối Đa)`;
+      }
+
+      // Update my score in friends leaderboard
+      const meRow = GameState.friendsLeaderboard.find(f => f.isMe);
+      if (meRow) {
+        meRow.score = GameState.score;
+        meRow.rank = curRank.shortName;
+      }
+      GameState.friendsLeaderboard.sort((a, b) => b.score - a.score);
+
+      updateStakeLocks();
+    }
+
+    function renderRankRoad() {
+      dom.rankRoadList.innerHTML = '';
+      const curRank = getCurrentRankTier();
+
+      RANK_TIERS.forEach(tier => {
+        const isCurrent = (tier.id === curRank.id);
+        const isUnlocked = (GameState.score >= tier.min);
+
+        const card = document.createElement('div');
+        card.className = `rank-tier-card ${isCurrent ? 'current' : isUnlocked ? 'unlocked' : 'locked'}`;
+
+        let statusText = '';
+        let pillClass = '';
+        if (isCurrent) {
+          statusText = '★ Đang ở cấp này';
+          pillClass = 'current-pill';
+        } else if (isUnlocked) {
+          statusText = '✓ Đã đạt';
+          pillClass = 'unlocked-pill';
+        } else {
+          statusText = `🔒 Cần ${tier.min.toLocaleString()}đ`;
+          pillClass = 'locked-pill';
+        }
+
+        card.innerHTML = `
+          <div class="rank-tier-header">
+            <div class="rank-tier-left">
+              <div class="rank-tier-badge-icon">${tier.icon}</div>
+              <div class="rank-tier-title-col">
+                <span class="rank-tier-title-name" style="color: ${tier.badgeColor};">${tier.name}</span>
+                <span class="rank-tier-points-req">${tier.min.toLocaleString()} ${tier.max === Infinity ? '+ Điểm' : `- ${tier.max.toLocaleString()} Điểm`}</span>
+              </div>
+            </div>
+            <span class="rank-tier-status-pill ${pillClass}">${statusText}</span>
+          </div>
+          <div class="rank-tier-perk-box">
+            🎁 <strong>Đặc quyền:</strong> ${tier.perk}
+          </div>
+        `;
+        dom.rankRoadList.appendChild(card);
+      });
+    }
+
+    function updateStakeLocks() {
+      document.querySelectorAll('.stake-btn').forEach(btn => {
+        const stakeVal = parseInt(btn.dataset.stake, 10);
+        let reqPoints = 0;
+        let reqRank = 'Đồng';
+        if (stakeVal === 50) { reqPoints = 300; reqRank = 'Bạc'; }
+        else if (stakeVal === 100) { reqPoints = 700; reqRank = 'Vàng'; }
+        else if (stakeVal === 200) { reqPoints = 1300; reqRank = 'Bạch Kim'; }
+
+        if (GameState.score < reqPoints) {
+          btn.classList.add('locked');
+          btn.title = `Cần Rank ${reqRank} (${reqPoints.toLocaleString()}đ)`;
+        } else {
+          btn.classList.remove('locked');
+          btn.title = `${stakeVal} Điểm`;
+        }
+      });
+    }
+
+    // --- GAME FLOW LOGIC ---
+
+    function startNewRound() {
+      if (GameState.roundActive) return;
+
+      if (GameState.score < GameState.stake) {
+        alert("Bạn không đủ điểm thách đấu! Bấm 'Tiếp Tế Điểm' để nhận 200 điểm miễn phí nhé!");
+        return;
+      }
+
+      GameState.roundActive = true;
+      GameState.turn = 'dealing';
+      GameState.canRescueBust = true;
+      GameState.hasPeeked = false;
+      GameState.lastBustCard = null;
+
+      // Cleanly clear previous hands
+      dom.playerCards.innerHTML = '';
+      dom.dealerCards.innerHTML = '';
+
+      // Hide result banner
+      dom.resultBanner.classList.remove('active', 'win', 'lose', 'draw');
+      
+      // Update controls
+      dom.stakeSelector.style.display = 'none';
+      dom.btnDeal.style.display = 'none';
+      dom.turnActions.style.display = 'flex';
+      dom.btnHit.disabled = true;
+      dom.btnStand.disabled = true;
+      dom.btnPeekAd.disabled = true;
+
+      // Clear score labels during deal
+      dom.dealerScoreText.textContent = '?';
+      dom.playerScoreText.textContent = '...';
+
+      // Create new deck & deal
+      GameState.deck = createFreshDeck();
+      GameState.playerCards = [];
+      GameState.dealerCards = [];
+
+      showBotSpeech(getRandomQuote('start'));
+
+      // Deal 2 cards each with realistic stagger animation
+      dealInitialCards();
+    }
+
+    function dealInitialCards() {
+      const dealSequence = [
+        () => { GameState.playerCards.push(GameState.deck.pop()); sfx.playDeal(); updateCardsUI(); },
+        () => { GameState.dealerCards.push(GameState.deck.pop()); sfx.playDeal(); updateCardsUI(); },
+        () => { GameState.playerCards.push(GameState.deck.pop()); sfx.playDeal(); updateCardsUI(); },
+        () => { GameState.dealerCards.push(GameState.deck.pop()); sfx.playDeal(); updateCardsUI(); }
+      ];
+
+      dealSequence.forEach((step, idx) => {
+        setTimeout(() => {
+          step();
+          if (idx === dealSequence.length - 1) {
+            setTimeout(() => {
+              checkImmediateHands();
+            }, 380);
+          }
+        }, idx * 280);
+      });
+    }
+
+    function checkImmediateHands() {
+      const pEval = evaluateHand(GameState.playerCards, false);
+      const dEval = evaluateHand(GameState.dealerCards, true);
+
+      // If dealer has Xì Bàng or Xì Dách -> Instant reveal
+      if (dEval.status === 'xibang' || dEval.status === 'xidach' || pEval.status === 'xibang' || pEval.status === 'xidach') {
+        GameState.turn = 'dealer';
+        updateCardsUI();
+        sfx.playFlip();
+
+        setTimeout(() => {
+          resolveRound();
+        }, 1000);
+        return;
+      }
+
+      // Normal turn begins for Player
+      GameState.turn = 'player';
+      updateCardsUI();
+    }
+
+    function playerHit() {
+      if (GameState.turn !== 'player' || GameState.playerCards.length >= 5) return;
+
+      const card = GameState.deck.pop();
+      GameState.playerCards.push(card);
+      sfx.playDeal();
+      updateCardsUI();
+
+      const pEval = evaluateHand(GameState.playerCards, false);
+
+      // Bot comments on hit
+      if (Math.random() < 0.6) {
+        showBotSpeech(getRandomQuote('playerHit'), 2500);
+      }
+
+      // Check if Player BUST
+      if (pEval.status === 'bust') {
+        sfx.playBust();
+        GameState.lastBustCard = card;
+        
+        // Show Cứu Quắc Modal (High Value Monetization trigger!)
+        if (GameState.canRescueBust) {
+          setTimeout(() => {
+            promptBustRescue(pEval.score);
+          }, 450);
+        } else {
+          // No more rescues available this round
+          setTimeout(() => {
+            endPlayerTurn();
+          }, 800);
+        }
+        return;
+      }
+
+      // Auto-stand if 5 cards (Ngũ Linh potential)
+      if (GameState.playerCards.length === 5) {
+        setTimeout(() => {
+          endPlayerTurn();
+        }, 600);
+      }
+    }
+
+    function playerStand() {
+      if (GameState.turn !== 'player') return;
+      const pEval = evaluateHand(GameState.playerCards, false);
+      if (!pEval.canStand) return;
+
+      sfx.playFlip();
+      endPlayerTurn();
+    }
+
+    function endPlayerTurn() {
+      GameState.turn = 'dealer';
+      dom.btnHit.disabled = true;
+      dom.btnStand.disabled = true;
+      dom.btnPeekAd.disabled = true;
+
+      // Dealer reveals hidden card
+      sfx.playFlip();
+      updateCardsUI();
+
+      setTimeout(() => {
+        runDealerAI();
+      }, 800);
+    }
+
+    // --- BOT DEALER AI ENGINE ---
+    function runDealerAI() {
+      const pEval = evaluateHand(GameState.playerCards, false);
+      
+      const stepAI = () => {
+        const dEval = evaluateHand(GameState.dealerCards, true);
+        const cardCount = GameState.dealerCards.length;
+
+        // If dealer already has 5 cards or bust, stop
+        if (cardCount >= 5 || dEval.status === 'bust' || dEval.status === 'ngulinh') {
+          resolveRound();
+          return;
+        }
+
+        // Rule: Dealer MUST draw if score < 15 ("chưa đủ tuổi nhà cái")
+        let shouldHit = false;
+        if (dEval.score < 15) {
+          shouldHit = true;
+        } else if (pEval.status === 'bust') {
+          shouldHit = false;
+        } else {
+          // Decision based on Bot personality
+          const bot = GameState.currentBot;
+          if (bot.id === 'bac_ba') {
+            shouldHit = (dEval.score < 16);
+          } else if (bot.id === 'tuan_gay') {
+            if (dEval.score <= 16) shouldHit = true;
+            else if (dEval.score === 17) shouldHit = (Math.random() < 0.45);
+          } else if (bot.id === 'co_bay') {
+            if (dEval.score <= 15) shouldHit = true;
+            else if (dEval.score === 17) shouldHit = true;
+          } else if (bot.id === 'dai_gia') {
+            if (dEval.score < 16) shouldHit = true;
+            else if (dEval.score === 16 && pEval.score > 16) shouldHit = true;
+          }
+        }
+
+        if (shouldHit && cardCount < 5) {
+          // Dealer draws
+          const card = GameState.deck.pop();
+          GameState.dealerCards.push(card);
+          sfx.playDeal();
+          updateCardsUI();
+
+          setTimeout(stepAI, 900);
+        } else {
+          // Dealer stands
+          setTimeout(resolveRound, 700);
+        }
+      };
+
+      stepAI();
+    }
+
+    // --- RESOLVE ROUND & CALCULATE PAYOUTS ---
+    function resolveRound() {
+      GameState.turn = 'resolving';
+      const p = evaluateHand(GameState.playerCards, false);
+      const d = evaluateHand(GameState.dealerCards, true);
+
+      let result = 'draw';
+      let multiplier = 1;
+      let reason = '';
+
+      if (p.status === 'xibang' && d.status === 'xibang') {
+        result = 'draw';
+        reason = 'Cả hai cùng Xì Bàng! Huề cờ!';
+      } else if (p.status === 'xibang') {
+        result = 'win';
+        multiplier = 2.5;
+        reason = 'Xì Bàng Thần Thánh! Ăn x2.5';
+      } else if (d.status === 'xibang') {
+        result = 'lose';
+        multiplier = 2.0;
+        reason = 'Nhà cái Xì Bàng!';
+      } else if (p.status === 'xidach' && d.status === 'xidach') {
+        result = 'draw';
+        reason = 'Cả hai cùng Xì Dách! Huề cờ!';
+      } else if (p.status === 'xidach') {
+        result = 'win';
+        multiplier = 1.5;
+        reason = 'Xì Dách Thắng Lớn! Ăn x1.5';
+      } else if (d.status === 'xidach') {
+        result = 'lose';
+        reason = 'Nhà cái Xì Dách!';
+      } else if (p.status === 'ngulinh' && d.status === 'ngulinh') {
+        if (p.score < d.score) {
+          result = 'win';
+          multiplier = 2.0;
+          reason = `Ngũ Linh (${p.score}đ vs ${d.score}đ)! Ăn x2`;
+        } else if (p.score > d.score) {
+          result = 'lose';
+          reason = `Ngũ Linh (${p.score}đ vs ${d.score}đ)!`;
+        } else {
+          result = 'draw';
+          reason = 'Cùng Ngũ Linh hòa điểm!';
+        }
+      } else if (p.status === 'ngulinh') {
+        result = 'win';
+        multiplier = 2.0;
+        reason = 'Ngũ Linh Xuất Sắc! Ăn x2';
+      } else if (d.status === 'ngulinh') {
+        result = 'lose';
+        multiplier = 2.0;
+        reason = 'Nhà cái Ngũ Linh!';
+      } else if (p.status === 'bust' && d.status === 'bust') {
+        result = 'draw';
+        reason = 'Cả hai cùng Quắc! Huề điểm!';
+      } else if (p.status === 'bust') {
+        result = 'lose';
+        reason = `Bạn bị Quắc (${p.score}đ)!`;
+      } else if (d.status === 'bust') {
+        result = 'win';
+        reason = `Nhà cái bị Quắc (${d.score}đ)! Bạn thắng!`;
+      } else {
+        if (p.score > d.score) {
+          result = 'win';
+          reason = `${p.score} điểm thắng ${d.score} điểm!`;
+        } else if (p.score < d.score) {
+          result = 'lose';
+          reason = `${d.score} điểm hơn ${p.score} điểm!`;
+        } else {
+          result = 'draw';
+          reason = `Cùng ${p.score} điểm! Hòa!`;
+        }
+      }
+
+      // Process Outcome
+      const deltaPoints = Math.round(GameState.stake * multiplier);
+      const prevScore = GameState.score;
+
+      if (result === 'win') {
+        sfx.playWin();
+        triggerConfetti();
+        GameState.score += deltaPoints;
+        GameState.streak += 1;
+        checkRankProgression(prevScore, GameState.score);
+        showBotSpeech(getRandomQuote('botLose'), 3500);
+
+        showResultBanner(
+          '🎉 BẠN THẮNG!',
+          `+${deltaPoints} Điểm (${reason})`,
+          'win'
+        );
+        concludeRound();
+      } else if (result === 'lose') {
+        sfx.playBust();
+        showBotSpeech(getRandomQuote('botWin'), 3500);
+
+        if (GameState.streak >= 2) {
+          promptStreakShield(deltaPoints, reason);
+        } else {
+          GameState.score = Math.max(0, GameState.score - deltaPoints);
+          GameState.streak = 0;
+          checkRankProgression(prevScore, GameState.score);
+          showResultBanner(
+            '💥 BẠN THUA!',
+            `-${deltaPoints} Điểm (${reason})`,
+            'lose'
+          );
+          concludeRound();
+        }
+      } else {
+        showResultBanner(
+          '🤝 HÒA NHAU!',
+          reason,
+          'draw'
+        );
+        concludeRound();
+      }
+    }
+
+    function showResultBanner(title, subtitle, type) {
+      dom.resTitle.textContent = title;
+      dom.resSubtitle.textContent = subtitle;
+      dom.resultBanner.className = `result-banner active ${type}`;
+    }
+
+    function concludeRound() {
+      GameState.roundActive = false;
+      GameState.turn = 'idle';
+      updateRankBadge();
+
+      setTimeout(() => {
+        dom.stakeSelector.style.display = 'flex';
+        dom.btnDeal.style.display = 'block';
+        dom.turnActions.style.display = 'none';
+        dom.resultBanner.classList.remove('active');
+      }, 2200);
+    }
+
+    // --- ADS MONETIZATION MECHANICS (HIGH CTR FEATURES) ---
+
+    // Feature 1: Cứu Quắc (Undo Bust Card)
+    function promptBustRescue(score) {
+      dom.bustDesc.innerHTML = `Lá bài vừa rút khiến bài bạn lên <b>${score} điểm (QUẮC)</b>!<br>Xem 1 video ngắn 5 giây để <b>hồi sinh, hủy lá vừa rút</b> và tiếp tục ván bài!`;
+      dom.modalBustRescue.classList.add('active');
+    }
+
+    function applyRescueBust() {
+      dom.modalBustRescue.classList.remove('active');
+      if (GameState.lastBustCard) {
+        GameState.playerCards.pop();
+        GameState.canRescueBust = false;
+        sfx.playSparkle();
+        updateCardsUI();
+
+        showBotSpeech("Gì vậy? Bật hack à? Thôi cho rút lại đấy!", 3000);
+      }
+    }
+
+    // Feature 2: Soi Lá Úp Của Bot
+    function triggerPeekDealerCard() {
+      if (!GameState.roundActive || GameState.turn !== 'player') {
+        alert("Chỉ soi được khi đang trong lượt rút của bạn!");
+        return;
+      }
+      if (GameState.hasPeeked) {
+        alert("Bạn đã soi lá bài úp của Bot ở ván này rồi!");
+        return;
+      }
+
+      startAdSimulator("SOI BÀI NHÀ CÁI", "Đang phân tích tia X lá bài úp của Bot...", () => {
+        GameState.hasPeeked = true;
+        sfx.playSparkle();
+        updateCardsUI();
+        showBotSpeech("Ủa sao tự dưng nhòm ngó bài người ta vậy chú em?", 3000);
+      });
+    }
+
+    // Feature 3: Bảo Vệ Chuỗi Thắng
+    function promptStreakShield(lostPoints, reason) {
+      dom.streakShieldDesc.innerHTML = `Bạn đang có chuỗi thắng <b>🔥 x${GameState.streak}</b>!<br>Xem 1 video 5 giây để <b>bảo toàn 100% chuỗi thắng</b> (chỉ bị trừ điểm cược)!`;
+      dom.modalStreakShield.classList.add('active');
+
+      dom.btnUseShield.onclick = () => {
+        dom.modalStreakShield.classList.remove('active');
+        startAdSimulator("BẢO VỆ CHUỖI THẮNG", "Đang tạo khiên chắn chuỗi thắng Facebook...", () => {
+          const prevScore = GameState.score;
+          GameState.score = Math.max(0, GameState.score - lostPoints);
+          checkRankProgression(prevScore, GameState.score);
+          sfx.playSparkle();
+          showResultBanner('🛡️ CHUỖI THẮNG BẢO TOÀN!', `Giữ nguyên 🔥 x${GameState.streak}`, 'draw');
+          concludeRound();
+        });
+      };
+
+      dom.btnSkipShield.onclick = () => {
+        dom.modalStreakShield.classList.remove('active');
+        const prevScore = GameState.score;
+        GameState.score = Math.max(0, GameState.score - lostPoints);
+        GameState.streak = 0;
+        checkRankProgression(prevScore, GameState.score);
+        showResultBanner('💥 BẠN THUA!', `-${lostPoints} Điểm (${reason})`, 'lose');
+        concludeRound();
+      };
+    }
+
+    // Feature 4: Tiếp Tế Điểm
+    function triggerRefillPoints() {
+      startAdSimulator("TIẾP TẾ ĐIỂM RANK", "Nhận 200 Điểm Thách Đấu từ UBND Phường...", () => {
+        const prevScore = GameState.score;
+        GameState.score += 200;
+        checkRankProgression(prevScore, GameState.score);
+        sfx.playSparkle();
+        updateRankBadge();
+        alert("🎉 Chúc mừng! Bạn vừa nhận được 200 Điểm Thách Đấu tiếp tế!");
+      });
+    }
+
+    // --- REWARDED VIDEO AD SIMULATOR ENGINE ---
+    let adTimer = null;
+    function startAdSimulator(title, subtitle, onComplete) {
+      dom.adTitle.textContent = title;
+      dom.adIcon.textContent = ['🎮', '🏎️', '⚔️', '🎁'][Math.floor(Math.random() * 4)];
+      dom.adScreen.classList.add('active');
+      dom.btnClaimReward.style.display = 'none';
+
+      let secondsLeft = 5;
+      dom.adCountdown.textContent = secondsLeft;
+      dom.adProgressBar.style.width = '0%';
+
+      const startTime = Date.now();
+      const totalMs = 5000;
+
+      if (adTimer) clearInterval(adTimer);
+
+      adTimer = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        dom.adProgressBar.style.width = `${pct}%`;
+
+        const rem = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        dom.adCountdown.textContent = rem;
+
+        if (elapsed >= totalMs) {
+          clearInterval(adTimer);
+          dom.adCountdown.textContent = '0';
+          dom.btnClaimReward.style.display = 'block';
+          sfx.playSparkle();
+
+          dom.btnClaimReward.onclick = () => {
+            dom.adScreen.classList.remove('active');
+            if (onComplete) onComplete();
+          };
+        }
+      }, 100);
+    }
+
+    // --- BOT SELECTOR MODAL ---
+    function populateBotModal() {
+      dom.botSelectionGrid.innerHTML = '';
+      BOT_CHARACTERS.forEach(bot => {
+        const isLocked = (GameState.score < bot.minRankPoints);
+        const el = document.createElement('div');
+        el.className = `bot-card-select ${bot.id === GameState.currentBot.id ? 'active' : ''} ${isLocked ? 'locked' : ''}`;
+        
+        let lockTag = '';
+        if (isLocked) {
+          lockTag = `<div style="font-size: 9px; font-weight: 800; color: #ef4444; margin-top: 4px; background: rgba(239,68,68,0.2); padding: 2px 4px; border-radius: 6px;">🔒 Cần Rank ${bot.requiredRankName} (${bot.minRankPoints.toLocaleString()}đ)</div>`;
+        } else {
+          lockTag = `<div style="font-size: 9px; font-weight: 700; color: #34d399; margin-top: 4px;">✓ Đã mở khóa</div>`;
+        }
+
+        el.innerHTML = `
+          <div style="font-size: 32px; margin-bottom: 4px;">${bot.avatar}</div>
+          <div style="font-size: 13px; font-weight: 800; color: #fff;">${bot.name}</div>
+          <div style="font-size: 10px; color: #94a3b8; margin-top: 2px;">${bot.trait}</div>
+          ${lockTag}
+        `;
+
+        el.onclick = () => {
+          if (isLocked) {
+            alert(`🔒 Bạn cần đạt Rank ${bot.requiredRankName} (${bot.minRankPoints.toLocaleString()} điểm) để khiêu chiến ${bot.name}! Hãy cày thêm điểm thách đấu nhé!`);
+            return;
+          }
+          GameState.currentBot = bot;
+          dom.botName.textContent = bot.name;
+          dom.botTrait.textContent = bot.trait;
+          dom.botAvatar.textContent = bot.avatar;
+          populateBotModal();
+          dom.modalBotSelect.classList.remove('active');
+          showBotSpeech(`Hân hạnh được tiếp chiêu! ${bot.quotes.start[0]}`, 3000);
+        };
+        dom.botSelectionGrid.appendChild(el);
+      });
+    }
+
+    // --- LEADERBOARD MODAL ---
+    function renderLeaderboard() {
+      dom.lbList.innerHTML = '';
+      GameState.friendsLeaderboard.forEach((user, index) => {
+        const row = document.createElement('div');
+        row.className = `lb-row ${user.isMe ? 'me' : ''}`;
+        row.innerHTML = `
+          <div class="lb-left">
+            <span class="lb-rank-num">#${index + 1}</span>
+            <div class="lb-avatar">${user.avatar}</div>
+            <div>
+              <div class="lb-name">${user.name}</div>
+              <div style="font-size: 10px; color: #94a3b8;">${user.rank}</div>
+            </div>
+          </div>
+          <div class="lb-score">⭐ ${user.score.toLocaleString()}</div>
+        `;
+        dom.lbList.appendChild(row);
+      });
+    }
+
+    // --- CONFETTI PARTICLE SYSTEM ---
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let fxAnimId = null;
+
+    function resizeCanvas() {
+      fxCanvas.width = fxCanvas.parentElement.clientWidth;
+      fxCanvas.height = fxCanvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function triggerConfetti() {
+      resizeCanvas();
+      particles = [];
+      const colors = ['#f59e0b', '#38bdf8', '#ef4444', '#10b981', '#ec4899', '#ffffff'];
+      for (let i = 0; i < 70; i++) {
+        particles.push({
+          x: fxCanvas.width / 2,
+          y: fxCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 13,
+          vy: (Math.random() - 0.7) * 15,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 10,
+          gravity: 0.28,
+          alpha: 1
+        });
+      }
+
+      if (fxAnimId) cancelAnimationFrame(fxAnimId);
+      function loop() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.rotation += p.rotSpeed;
+          p.alpha -= 0.012;
+
+          if (p.alpha > 0) {
+            alive = true;
+            fxCtx.save();
+            fxCtx.globalAlpha = Math.max(0, p.alpha);
+            fxCtx.translate(p.x, p.y);
+            fxCtx.rotate((p.rotation * Math.PI) / 180);
+            fxCtx.fillStyle = p.color;
+            fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+            fxCtx.restore();
+          }
+        });
+
+        if (alive) {
+          fxAnimId = requestAnimationFrame(loop);
+        } else {
+          fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        }
+      }
+      loop();
+    }
+
+    // --- EVENT LISTENERS & SETUP ---
+    function initEvents() {
+      // Stake Buttons
+      document.querySelectorAll('.stake-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          if (GameState.roundActive) return;
+          const target = e.currentTarget || e.target;
+          const stakeVal = parseInt(target.dataset.stake, 10);
+
+          let reqPoints = 0;
+          let reqRank = 'Đồng';
+          if (stakeVal === 50) { reqPoints = 300; reqRank = 'Bạc'; }
+          else if (stakeVal === 100) { reqPoints = 700; reqRank = 'Vàng'; }
+          else if (stakeVal === 200) { reqPoints = 1300; reqRank = 'Bạch Kim'; }
+
+          if (GameState.score < reqPoints) {
+            alert(`🔒 Cần đạt Cấp Bậc ${reqRank} (${reqPoints.toLocaleString()} điểm) để mở khóa mức thách đấu ${stakeVal} điểm!`);
+            return;
+          }
+
+          document.querySelectorAll('.stake-btn').forEach(b => b.classList.remove('active'));
+          target.classList.add('active');
+          GameState.stake = stakeVal;
+          dom.currentStakeText.textContent = `${GameState.stake} Điểm`;
+          sfx.playDeal();
+        });
+      });
+
+      // Actions
+      dom.btnDeal.addEventListener('click', () => {
+        sfx.init();
+        startNewRound();
+      });
+
+      dom.btnHit.addEventListener('click', playerHit);
+      dom.btnStand.addEventListener('click', playerStand);
+
+      // Rewarded Ad Perks
+      dom.btnPeekAd.addEventListener('click', triggerPeekDealerCard);
+      dom.btnRefillPoints.addEventListener('click', triggerRefillPoints);
+
+      // Cứu Quắc Modal
+      dom.btnDoRescue.addEventListener('click', () => {
+        dom.modalBustRescue.classList.remove('active');
+        startAdSimulator("CỨU QUẮC THẦN THÁNH", "Đang thu hồi lá bài quắc vừa rút...", () => {
+          applyRescueBust();
+        });
+      });
+
+      dom.btnAcceptBust.addEventListener('click', () => {
+        dom.modalBustRescue.classList.remove('active');
+        endPlayerTurn();
+      });
+
+      // Bot Selector
+      dom.btnChangeBot.addEventListener('click', () => {
+        populateBotModal();
+        dom.modalBotSelect.classList.add('active');
+      });
+      dom.btnCloseBots.addEventListener('click', () => {
+        dom.modalBotSelect.classList.remove('active');
+      });
+
+      // Leaderboard
+      dom.btnLeaderboard.addEventListener('click', () => {
+        renderLeaderboard();
+        dom.modalLeaderboard.classList.add('active');
+      });
+      dom.btnCloseLb.addEventListener('click', () => {
+        dom.modalLeaderboard.classList.remove('active');
+      });
+
+      // Rank Road Modal
+      dom.btnRankRoad.addEventListener('click', () => {
+        renderRankRoad();
+        dom.modalRankRoad.classList.add('active');
+      });
+      dom.btnCloseRankRoad.addEventListener('click', () => {
+        dom.modalRankRoad.classList.remove('active');
+      });
+
+      // Rank Up Confirm
+      dom.btnRankUpConfirm.addEventListener('click', () => {
+        dom.modalRankUp.classList.remove('active');
+      });
+
+      // Sound Toggle
+      dom.btnSoundToggle.addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        dom.btnSoundToggle.textContent = sfx.enabled ? '🔊' : '🔇';
+      });
+    }
+
+    // Initialize Game on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      updateRankBadge();
+      updateCardsUI();
+      // Welcome speech
+      setTimeout(() => {
+        showBotSpeech("Vào bàn làm vài ván xem ai lên Top Rank Facebook trước nào!", 3500);
+      }, 500);
+    });
+  </script>
+</body>
+</html>

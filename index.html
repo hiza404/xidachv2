@@ -1591,6 +1591,9 @@
           <span>⭐</span>
           <span id="score-display">1,000</span>
         </div>
+        <button class="icon-btn" id="btn-lucky-wheel" title="Vòng Quay Thần Tài">🎡</button>
+        <button class="icon-btn" id="btn-daily-quests" title="Nhiệm Vụ & Điểm Danh">📋</button>
+        <button class="icon-btn" id="btn-skin-shop" title="Tủ Đồ Bàn Chơi & Bài">🎨</button>
         <button class="icon-btn" id="btn-leaderboard" title="Bảng Xếp Hạng Facebook">🏆</button>
         <button class="icon-btn" id="btn-sound-toggle" title="Âm thanh">🔊</button>
       </div>
@@ -1738,6 +1741,111 @@
 
     </footer>
 
+        <!-- MODAL: VÒNG QUAY THẦN TÀI (Lucky Fortune Wheel) -->
+    <div class="modal-overlay" id="modal-lucky-wheel">
+      <div class="modal-box">
+        <div class="modal-icon-big">🎡</div>
+        <h3 class="modal-title">Vòng Quay Thần Tài</h3>
+        <p class="modal-desc" style="margin-bottom: 6px;">Quay may mắn mỗi ngày nhận Điểm Rank & Bùa Trợ Thủ VIP!</p>
+        
+        <div class="wheel-container-wrap">
+          <div class="wheel-pointer">🔻</div>
+          <canvas class="wheel-canvas" id="wheel-canvas" width="250" height="250"></canvas>
+        </div>
+
+        <button class="wheel-spin-btn" id="btn-spin-wheel">
+          <span>🎲 BẤM QUAY NGAY (MIỄN PHÍ)</span>
+        </button>
+
+        <div style="font-size: 11px; color: #94a3b8; margin-top: 8px;" id="wheel-status-text">
+          Lượt quay miễn phí hôm nay đã sẵn sàng!
+        </div>
+
+        <button class="btn-secondary" style="width: 100%; margin-top: 10px;" id="btn-close-wheel">
+          Đóng
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: NHIỆM VỤ HÀNG NGÀY & ĐIỂM DANH (Daily Quests & Login) -->
+    <div class="modal-overlay" id="modal-daily-quests">
+      <div class="modal-box">
+        <div class="modal-icon-big">📋</div>
+        <h3 class="modal-title">Nhiệm Vụ & Điểm Danh</h3>
+        
+        <div class="quests-tab-row">
+          <button class="lb-tab-btn active" id="tab-btn-quests">🎯 Nhiệm Vụ Ngày</button>
+          <button class="lb-tab-btn" id="tab-btn-login7">🎁 Điểm Danh 7 Ngày</button>
+        </div>
+
+        <!-- View 1: Daily Quests -->
+        <div class="quests-view active" id="view-quests">
+          <div id="quests-list-container">
+            <!-- Dynamically populated by JS -->
+          </div>
+
+          <!-- Mega Chest -->
+          <div class="mega-chest-box" id="mega-chest-box">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 24px;">🎁</span>
+              <div>
+                <div style="font-size: 12px; font-weight: 800; color: #fff;">Hòm Thần Tài Ngày</div>
+                <div style="font-size: 10px; color: #fcd34d;" id="mega-chest-status">Hoàn thành 0/4 nhiệm vụ</div>
+              </div>
+            </div>
+            <button class="quest-btn-claim" id="btn-claim-mega-chest" disabled>Mở Hòm</button>
+          </div>
+        </div>
+
+        <!-- View 2: 7-Day Login -->
+        <div class="quests-view" id="view-login7" style="display: none;">
+          <p class="modal-desc" style="margin-bottom: 8px;">Đăng nhập mỗi ngày để nhận quà khủng tăng dần!</p>
+          <div class="login-grid-7" id="login7-grid">
+            <!-- Dynamically populated by JS -->
+          </div>
+          <button class="btn-primary" style="width: 100%;" id="btn-do-daily-login">
+            ✨ Điểm Danh Hôm Nay
+          </button>
+        </div>
+
+        <button class="btn-secondary" style="width: 100%; margin-top: 10px;" id="btn-close-quests">
+          Đóng
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: TỦ ĐỒ BÀN CHƠI & BÀI (Skin & Customization Shop) -->
+    <div class="modal-overlay" id="modal-skin-shop">
+      <div class="modal-box">
+        <div class="modal-icon-big">🎨</div>
+        <h3 class="modal-title">Tủ Đồ Bàn Chơi & Bài</h3>
+        <p class="modal-desc" style="margin-bottom: 8px;">Tự do phối màu mặt bàn nỉ và lưng bộ bài theo phong cách của bạn!</p>
+
+        <!-- Section A: Table Felt Colors -->
+        <div class="skin-section-title">
+          <span>🟦</span>
+          <span>MÀU MẶT BÀN NỈ</span>
+        </div>
+        <div class="skin-grid" id="table-skin-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Section B: Card Deck Backs -->
+        <div class="skin-section-title">
+          <span>🃏</span>
+          <span>HOA VĂN LƯNG BỘ BÀI</span>
+        </div>
+        <div class="skin-grid" id="deck-skin-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <button class="btn-secondary" style="width: 100%; margin-top: 8px;" id="btn-close-skins">
+          Xác Nhận & Đóng
+        </button>
+      </div>
+    </div>
+
+    
     <!-- MODAL: CỨU QUẮC (Undo Bust Card - High Conversion Ad Opportunity) -->
     <div class="modal-overlay" id="modal-bust-rescue">
       <div class="modal-box">
@@ -1966,6 +2074,24 @@
           osc.start(t);
           osc.stop(t + 0.28);
         });
+      }
+
+      playTick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(800, t);
+        osc.frequency.exponentialRampToValueAtTime(300, t + 0.04);
+        gain.gain.setValueAtTime(0.15, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.04);
       }
 
       playSparkle() {
@@ -2344,6 +2470,22 @@
       hasScryed: false,
       isBluffing: false,
       bestHandName: 'Xì Dách ⚡',
+      inventory: {
+        scry: 1,
+        rescue: 1,
+        shield: 1
+      },
+      dailyQuests: [
+        { id: 'play_3', title: 'Lên sới làm nóng', desc: 'Chơi đủ 3 ván bài', target: 3, progress: 0, rewardPoints: 150, rewardItem: null, claimed: false },
+        { id: 'win_1', title: 'Khắc tinh nhà cái', desc: 'Thắng 1 ván bất kỳ', target: 1, progress: 0, rewardPoints: 200, rewardItem: null, claimed: false },
+        { id: 'scry_1', title: 'Bậc thầy thiên cơ', desc: 'Dùng Bói Bài hoặc Soi Bài 1 lần', target: 1, progress: 0, rewardPoints: 150, rewardItem: 'rescue', claimed: false },
+        { id: 'bluff_streak', title: 'Bản lĩnh thần bài', desc: 'Chuỗi 3 trận thắng hoặc Dằn Non thành công', target: 1, progress: 0, rewardPoints: 300, rewardItem: 'scry', claimed: false }
+      ],
+      megaChestClaimed: false,
+      loginDay: 1,
+      loginClaimed: false,
+      activeTableSkin: 'navy',
+      activeDeckSkin: 'classic',
       friendsLeaderboard: [
         { name: "Thiên Tôn Thần Bài", score: 6850, avatar: "⚡", rank: "Cao Thủ" },
         { name: "Chủ Tịch Giấu Nghề", score: 3850, avatar: "🕶️", rank: "Bạch Kim" },
@@ -2638,7 +2780,33 @@
       flexScoreVal: document.getElementById('flex-score-val'),
       flexStreakVal: document.getElementById('flex-streak-val'),
       flexBestHand: document.getElementById('flex-best-hand'),
-      flexTauntQuote: document.getElementById('flex-taunt-quote')
+      flexTauntQuote: document.getElementById('flex-taunt-quote'),
+
+      btnLuckyWheel: document.getElementById('btn-lucky-wheel'),
+      modalLuckyWheel: document.getElementById('modal-lucky-wheel'),
+      btnCloseWheel: document.getElementById('btn-close-wheel'),
+      wheelCanvas: document.getElementById('wheel-canvas'),
+      btnSpinWheel: document.getElementById('btn-spin-wheel'),
+      wheelStatusText: document.getElementById('wheel-status-text'),
+
+      btnDailyQuests: document.getElementById('btn-daily-quests'),
+      modalDailyQuests: document.getElementById('modal-daily-quests'),
+      btnCloseQuests: document.getElementById('btn-close-quests'),
+      tabBtnQuests: document.getElementById('tab-btn-quests'),
+      tabBtnLogin7: document.getElementById('tab-btn-login7'),
+      viewQuests: document.getElementById('view-quests'),
+      viewLogin7: document.getElementById('view-login7'),
+      questsListContainer: document.getElementById('quests-list-container'),
+      btnClaimMegaChest: document.getElementById('btn-claim-mega-chest'),
+      megaChestStatus: document.getElementById('mega-chest-status'),
+      login7Grid: document.getElementById('login7-grid'),
+      btnDoDailyLogin: document.getElementById('btn-do-daily-login'),
+
+      btnSkinShop: document.getElementById('btn-skin-shop'),
+      modalSkinShop: document.getElementById('modal-skin-shop'),
+      btnCloseSkins: document.getElementById('btn-close-skins'),
+      tableSkinGrid: document.getElementById('table-skin-grid'),
+      deckSkinGrid: document.getElementById('deck-skin-grid')
     };
 
     // --- BOT DIALOGUE HELPER ---
@@ -2997,6 +3165,7 @@
 
       GameState.roundActive = true;
       GameState.turn = 'dealing';
+      advanceQuest('play_3', 1);
       GameState.canRescueBust = true;
       GameState.hasPeeked = false;
       GameState.hasScryed = false;
@@ -3332,6 +3501,10 @@
       const prevScore = GameState.score;
 
       if (result === 'win') {
+        advanceQuest('win_1', 1);
+        if (GameState.streak >= 2 || GameState.isBluffing) {
+          advanceQuest('bluff_streak', 1);
+        }
         sfx.playWin();
         triggerConfetti();
         GameState.score += deltaPoints;
@@ -3562,6 +3735,7 @@
 
       startAdSimulator("THIÊN CƠ BÓI BÀI", "Đang kết nối thần bài xem trước nọc bài...", () => {
         GameState.hasScryed = true;
+        advanceQuest('scry_1', 1);
         if (dom.btnScryDeck) dom.btnScryDeck.disabled = true;
         const topCard = GameState.deck[GameState.deck.length - 1];
         const nextCards = [...GameState.playerCards, topCard];
@@ -3677,6 +3851,406 @@
       }
       loop();
     }
+
+    // --- RETENTION FEATURE SYSTEMS: LUCKY WHEEL, QUESTS, SKINS ---
+
+    // A. LUCKY FORTUNE WHEEL (VÒNG QUAY THẦN TÀI)
+    const WHEEL_SLICES = [
+      { label: '100đ', icon: '🪙', color: '#f59e0b', reward: { type: 'score', val: 100 } },
+      { label: 'Bói Bài', icon: '🔮', color: '#8b5cf6', reward: { type: 'scry', val: 1 } },
+      { label: '200đ', icon: '🪙', color: '#0284c7', reward: { type: 'score', val: 200 } },
+      { label: 'Cứu Quắc', icon: '💥', color: '#ef4444', reward: { type: 'rescue', val: 1 } },
+      { label: '500đ', icon: '🪙', color: '#10b981', reward: { type: 'score', val: 500 } },
+      { label: 'Bảo Vệ', icon: '🛡️', color: '#f97316', reward: { type: 'shield', val: 1 } },
+      { label: '50đ', icon: '🪙', color: '#64748b', reward: { type: 'score', val: 50 } },
+      { label: 'JACKPOT', icon: '👑', color: '#eab308', reward: { type: 'score', val: 1000 } }
+    ];
+
+    let wheelState = {
+      angle: 0,
+      spinning: false,
+      lastFreeSpinDate: localStorage.getItem('xidach_last_free_spin') || ''
+    };
+
+    function drawWheel(angle = 0) {
+      const canvas = dom.wheelCanvas;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = cx - 8;
+      const arc = (Math.PI * 2) / WHEEL_SLICES.length;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Outer gold rim
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, cx - 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#b45309';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
+
+      // Slices
+      for (let i = 0; i < WHEEL_SLICES.length; i++) {
+        const s = WHEEL_SLICES[i];
+        const sliceAngle = angle + i * arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, sliceAngle, sliceAngle + arc);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.stroke();
+
+        // Text & Icon
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(sliceAngle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 4;
+        ctx.fillText(`${s.icon} ${s.label}`, r - 14, 4);
+        ctx.restore();
+      }
+
+      // Center golden hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#d97706';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fef3c7';
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function checkWheelStatus() {
+      const today = new Date().toDateString();
+      const isFree = (wheelState.lastFreeSpinDate !== today);
+      if (isFree) {
+        dom.btnSpinWheel.querySelector('span').textContent = '🎲 BẤM QUAY NGAY (MIỄN PHÍ)';
+        dom.wheelStatusText.textContent = 'Lượt quay miễn phí hôm nay đã sẵn sàng!';
+        dom.wheelStatusText.style.color = '#34d399';
+      } else {
+        dom.btnSpinWheel.querySelector('span').textContent = '🎬 QUAY THÊM (XEM ADS 5S)';
+        dom.wheelStatusText.textContent = 'Bạn đã dùng lượt miễn phí! Xem 1 video ngắn để quay thêm!';
+        dom.wheelStatusText.style.color = '#cbd5e1';
+      }
+    }
+
+    function spinWheel() {
+      if (wheelState.spinning) return;
+      const today = new Date().toDateString();
+      const isFree = (wheelState.lastFreeSpinDate !== today);
+
+      const doSpin = () => {
+        wheelState.spinning = true;
+        dom.btnSpinWheel.disabled = true;
+
+        let speed = 0.35 + Math.random() * 0.15;
+        let lastTickAngle = wheelState.angle;
+        const friction = 0.985;
+        const arc = (Math.PI * 2) / WHEEL_SLICES.length;
+
+        const loop = () => {
+          wheelState.angle += speed;
+          speed *= friction;
+
+          // Sound tick on passing slice
+          if (Math.abs(wheelState.angle - lastTickAngle) >= arc) {
+            sfx.playTick();
+            lastTickAngle = wheelState.angle;
+          }
+
+          drawWheel(wheelState.angle);
+
+          if (speed > 0.003) {
+            requestAnimationFrame(loop);
+          } else {
+            wheelState.spinning = false;
+            dom.btnSpinWheel.disabled = false;
+
+            // Calculate winning slice (pointer at 3*PI/2)
+            const pointerAngle = 3 * Math.PI / 2;
+            const relAngle = ((pointerAngle - wheelState.angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const winIdx = Math.floor(relAngle / arc) % WHEEL_SLICES.length;
+            const prize = WHEEL_SLICES[winIdx];
+
+            // Award prize
+            if (prize.reward.type === 'score') {
+              GameState.score += prize.reward.val;
+            } else if (prize.reward.type === 'scry') {
+              GameState.inventory.scry = (GameState.inventory.scry || 0) + prize.reward.val;
+            } else if (prize.reward.type === 'rescue') {
+              GameState.inventory.rescue = (GameState.inventory.rescue || 0) + prize.reward.val;
+            } else if (prize.reward.type === 'shield') {
+              GameState.inventory.shield = (GameState.inventory.shield || 0) + prize.reward.val;
+            }
+
+            sfx.playWin();
+            triggerConfetti();
+            updateRankBadge();
+
+            // Save spin date
+            wheelState.lastFreeSpinDate = today;
+            localStorage.setItem('xidach_last_free_spin', today);
+            checkWheelStatus();
+
+            setTimeout(() => {
+              alert(`🎉 CHÚC MỪNG BẠN TRÚNG: ${prize.icon} ${prize.label}!`);
+            }, 300);
+          }
+        };
+
+        requestAnimationFrame(loop);
+      };
+
+      if (isFree) {
+        doSpin();
+      } else {
+        startAdSimulator("QUAY THÊM LƯỢT", "Đang tải video nhận thêm lượt quay may mắn...", doSpin);
+      }
+    }
+
+    // B. DAILY QUESTS & 7-DAY LOGIN
+    function advanceQuest(questId, amount = 1) {
+      const q = GameState.dailyQuests.find(item => item.id === questId);
+      if (!q || q.claimed) return;
+      q.progress = Math.min(q.target, q.progress + amount);
+      renderDailyQuestsModal();
+    }
+
+    function claimQuest(questId) {
+      const q = GameState.dailyQuests.find(item => item.id === questId);
+      if (!q || q.claimed || q.progress < q.target) return;
+      q.claimed = true;
+      GameState.score += q.rewardPoints;
+      if (q.rewardItem) {
+        GameState.inventory[q.rewardItem] = (GameState.inventory[q.rewardItem] || 0) + 1;
+      }
+      sfx.playSparkle();
+      triggerConfetti();
+      updateRankBadge();
+      renderDailyQuestsModal();
+    }
+
+    function claimMegaChest() {
+      const allDone = GameState.dailyQuests.every(q => q.claimed);
+      if (!allDone || GameState.megaChestClaimed) return;
+      GameState.megaChestClaimed = true;
+      GameState.score += 500;
+      GameState.inventory.scry = (GameState.inventory.scry || 0) + 1;
+      GameState.inventory.rescue = (GameState.inventory.rescue || 0) + 1;
+      sfx.playWin();
+      triggerConfetti();
+      updateRankBadge();
+      renderDailyQuestsModal();
+      alert("🎉 Bạn đã mở HÒM THẦN TÀI NGÀY: Nhận +500 ⭐, +1 Bùa Bói Bài, +1 Vé Cứu Quắc!");
+    }
+
+    function renderDailyQuestsModal() {
+      if (!dom.questsListContainer) return;
+      dom.questsListContainer.innerHTML = '';
+
+      let claimedCount = 0;
+      GameState.dailyQuests.forEach(q => {
+        if (q.claimed) claimedCount++;
+        const isDone = (q.progress >= q.target);
+        const percent = Math.min(100, Math.round((q.progress / q.target) * 100));
+
+        const item = document.createElement('div');
+        item.className = `quest-item ${isDone ? 'completed' : ''} ${q.claimed ? 'claimed' : ''}`;
+        item.innerHTML = `
+          <div class="quest-info">
+            <div class="quest-title">${q.title} (${q.progress}/${q.target})</div>
+            <div class="quest-desc">${q.desc} • Thưởng: +${q.rewardPoints}⭐ ${q.rewardItem ? '+ 1 Vé VIP' : ''}</div>
+            <div class="quest-bar-wrap">
+              <div class="quest-bar-fill" style="width: ${percent}%;"></div>
+            </div>
+          </div>
+          <button class="quest-btn-claim ${isDone && !q.claimed ? 'ready' : ''}" ${!isDone || q.claimed ? 'disabled' : ''} data-quest-id="${q.id}">
+            ${q.claimed ? 'Đã Nhận' : isDone ? 'Nhận 🎁' : 'Chưa Xong'}
+          </button>
+        `;
+        dom.questsListContainer.appendChild(item);
+      });
+
+      // Attach claim listeners
+      dom.questsListContainer.querySelectorAll('.quest-btn-claim.ready').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const qId = e.currentTarget.dataset.questId;
+          claimQuest(qId);
+        });
+      });
+
+      // Mega chest status
+      if (dom.megaChestStatus) {
+        dom.megaChestStatus.textContent = `Hoàn thành & nhận ${claimedCount}/4 nhiệm vụ`;
+        if (claimedCount === 4 && !GameState.megaChestClaimed) {
+          dom.btnClaimMegaChest.disabled = false;
+          dom.btnClaimMegaChest.classList.add('ready');
+          dom.btnClaimMegaChest.textContent = 'Mở Hòm 🎁';
+        } else if (GameState.megaChestClaimed) {
+          dom.btnClaimMegaChest.disabled = true;
+          dom.btnClaimMegaChest.classList.remove('ready');
+          dom.btnClaimMegaChest.textContent = 'Đã Mở ✓';
+        } else {
+          dom.btnClaimMegaChest.disabled = true;
+          dom.btnClaimMegaChest.classList.remove('ready');
+          dom.btnClaimMegaChest.textContent = 'Mở Hòm';
+        }
+      }
+    }
+
+    // 7-Day Login Rewards
+    const LOGIN_REWARDS = [
+      { day: 1, points: 100, icon: '🪙', label: '+100 ⭐' },
+      { day: 2, points: 200, icon: '🔮', label: '+200 ⭐ & 1 Bói Bài' },
+      { day: 3, points: 300, icon: '💥', label: '+300 ⭐ & 1 Cứu Quắc' },
+      { day: 4, points: 400, icon: '🛡️', label: '+400 ⭐ & 1 Bảo Vệ' },
+      { day: 5, points: 600, icon: '👑', label: '+600 ⭐ & Khung Bạc' },
+      { day: 6, points: 800, icon: '🔮', label: '+800 ⭐ & 2 Bói Bài' },
+      { day: 7, points: 1500, icon: '🎆', label: 'HÒM VIP: 1500 ⭐ & Rồng Vàng' }
+    ];
+
+    function renderLogin7Grid() {
+      if (!dom.login7Grid) return;
+      dom.login7Grid.innerHTML = '';
+
+      LOGIN_REWARDS.forEach(item => {
+        const isCurrent = (item.day === GameState.loginDay);
+        const isPast = (item.day < GameState.loginDay || (isCurrent && GameState.loginClaimed));
+
+        const card = document.createElement('div');
+        card.className = `login-day-card ${isCurrent && !GameState.loginClaimed ? 'active' : ''} ${isPast ? 'claimed' : ''} ${item.day === 7 ? 'day7' : ''}`;
+        card.innerHTML = `
+          <div class="login-day-num">NGÀY ${item.day}</div>
+          <div class="login-day-icon">${item.icon}</div>
+          <div class="login-day-reward">${item.label}</div>
+          ${isPast ? '<div style="font-size:9px; color:#10b981; font-weight:800; margin-top:2px;">✓ Đã Nhận</div>' : ''}
+        `;
+        dom.login7Grid.appendChild(card);
+      });
+
+      if (dom.btnDoDailyLogin) {
+        if (GameState.loginClaimed) {
+          dom.btnDoDailyLogin.disabled = true;
+          dom.btnDoDailyLogin.textContent = '✓ Hôm Nay Đã Điểm Danh';
+        } else {
+          dom.btnDoDailyLogin.disabled = false;
+          dom.btnDoDailyLogin.textContent = '✨ Điểm Danh Hôm Nay';
+        }
+      }
+    }
+
+    function doDailyLogin() {
+      if (GameState.loginClaimed) return;
+      GameState.loginClaimed = true;
+      const prize = LOGIN_REWARDS[GameState.loginDay - 1];
+      GameState.score += prize.points;
+      if (prize.day === 2) GameState.inventory.scry = (GameState.inventory.scry || 0) + 1;
+      else if (prize.day === 3) GameState.inventory.rescue = (GameState.inventory.rescue || 0) + 1;
+      else if (prize.day === 4) GameState.inventory.shield = (GameState.inventory.shield || 0) + 1;
+      else if (prize.day === 6) GameState.inventory.scry = (GameState.inventory.scry || 0) + 2;
+      else if (prize.day === 7) GameState.inventory.rescue = (GameState.inventory.rescue || 0) + 2;
+
+      sfx.playWin();
+      triggerConfetti();
+      updateRankBadge();
+      renderLogin7Grid();
+      alert(`🎉 Điểm danh Ngày ${GameState.loginDay} thành công! Nhận: ${prize.label}`);
+    }
+
+    // C. TỦ ĐỒ BÀN CHƠI & LƯNG BỘ BÀI (SKIN SHOP)
+    const TABLE_SKINS = {
+      navy: { name: 'Xanh Navy Hoàng Gia', felt: '#13273e', feltInner: '#0b1725', preview: 'linear-gradient(135deg, #13273e, #0b1725)' },
+      ruby: { name: 'Đỏ Nhung Casino', felt: '#5c1324', feltInner: '#2b070f', preview: 'linear-gradient(135deg, #6b1426, #3b0712)' },
+      cyber: { name: 'Tím Cyber Dạ Quang', felt: '#31184f', feltInner: '#19082b', preview: 'linear-gradient(135deg, #4c1d95, #1e0936)' },
+      emerald: { name: 'Lục Bảo Thần Tài', felt: '#0d4331', feltInner: '#06241a', preview: 'linear-gradient(135deg, #0d4a36, #062b1f)' }
+    };
+
+    const DECK_SKINS = {
+      classic: { name: 'Lam Cổ Điển', class: '', preview: 'linear-gradient(45deg, #1e3a8a, #172554)' },
+      dragon: { name: 'Rồng Vàng 24K', class: 'deck-dragon', preview: 'linear-gradient(45deg, #78350f, #451a03)' },
+      cyber: { name: 'Laser Cyber', class: 'deck-cyber', preview: 'linear-gradient(45deg, #4c1d95, #2e1065)' },
+      phoenix: { name: 'Hỏa Phượng Hoàng', class: 'deck-phoenix', preview: 'linear-gradient(45deg, #991b1b, #450a0a)' }
+    };
+
+    function applyTableSkin(skinId) {
+      const skin = TABLE_SKINS[skinId];
+      if (!skin) return;
+      GameState.activeTableSkin = skinId;
+      document.documentElement.style.setProperty('--table-felt', skin.felt);
+      document.documentElement.style.setProperty('--table-felt-inner', skin.feltInner);
+      localStorage.setItem('xidach_table_skin', skinId);
+      renderSkinShopModal();
+    }
+
+    function applyDeckSkin(skinId) {
+      const skin = DECK_SKINS[skinId];
+      if (!skin) return;
+      GameState.activeDeckSkin = skinId;
+      const container = document.getElementById('game-container');
+      container.classList.remove('deck-dragon', 'deck-cyber', 'deck-phoenix');
+      if (skin.class) container.classList.add(skin.class);
+      localStorage.setItem('xidach_deck_skin', skinId);
+      renderSkinShopModal();
+    }
+
+    function renderSkinShopModal() {
+      if (!dom.tableSkinGrid || !dom.deckSkinGrid) return;
+      
+      // Render Table Skins
+      dom.tableSkinGrid.innerHTML = '';
+      Object.keys(TABLE_SKINS).forEach(id => {
+        const skin = TABLE_SKINS[id];
+        const isActive = (id === GameState.activeTableSkin);
+        const card = document.createElement('div');
+        card.className = `skin-card ${isActive ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="skin-preview-swatch" style="background: ${skin.preview};"></div>
+          <div class="skin-card-name">${skin.name}</div>
+          <div class="skin-status-tag">${isActive ? '✓ Đang Dùng' : 'Chọn Dùng'}</div>
+        `;
+        card.addEventListener('click', () => applyTableSkin(id));
+        dom.tableSkinGrid.appendChild(card);
+      });
+
+      // Render Deck Skins
+      dom.deckSkinGrid.innerHTML = '';
+      Object.keys(DECK_SKINS).forEach(id => {
+        const skin = DECK_SKINS[id];
+        const isActive = (id === GameState.activeDeckSkin);
+        const card = document.createElement('div');
+        card.className = `skin-card ${isActive ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="skin-preview-swatch" style="background: ${skin.preview};"></div>
+          <div class="skin-card-name">${skin.name}</div>
+          <div class="skin-status-tag">${isActive ? '✓ Đang Dùng' : 'Chọn Dùng'}</div>
+        `;
+        card.addEventListener('click', () => applyDeckSkin(id));
+        dom.deckSkinGrid.appendChild(card);
+      });
+    }
+
+    function loadSavedSkins() {
+      const savedTable = localStorage.getItem('xidach_table_skin');
+      if (savedTable && TABLE_SKINS[savedTable]) applyTableSkin(savedTable);
+
+      const savedDeck = localStorage.getItem('xidach_deck_skin');
+      if (savedDeck && DECK_SKINS[savedDeck]) applyDeckSkin(savedDeck);
+    }
+
 
     // --- EVENT LISTENERS & SETUP ---
     function initEvents() {
@@ -3812,6 +4386,70 @@
       });
 
       // Sound Toggle
+      // Lucky Wheel Listeners
+      if (dom.btnLuckyWheel) {
+        dom.btnLuckyWheel.addEventListener('click', () => {
+          checkWheelStatus();
+          drawWheel(wheelState.angle);
+          dom.modalLuckyWheel.classList.add('active');
+        });
+      }
+      if (dom.btnCloseWheel) {
+        dom.btnCloseWheel.addEventListener('click', () => {
+          dom.modalLuckyWheel.classList.remove('active');
+        });
+      }
+      if (dom.btnSpinWheel) {
+        dom.btnSpinWheel.addEventListener('click', spinWheel);
+      }
+
+      // Daily Quests Listeners
+      if (dom.btnDailyQuests) {
+        dom.btnDailyQuests.addEventListener('click', () => {
+          renderDailyQuestsModal();
+          renderLogin7Grid();
+          dom.modalDailyQuests.classList.add('active');
+        });
+      }
+      if (dom.btnCloseQuests) {
+        dom.btnCloseQuests.addEventListener('click', () => {
+          dom.modalDailyQuests.classList.remove('active');
+        });
+      }
+      if (dom.tabBtnQuests && dom.tabBtnLogin7) {
+        dom.tabBtnQuests.addEventListener('click', () => {
+          dom.tabBtnQuests.classList.add('active');
+          dom.tabBtnLogin7.classList.remove('active');
+          dom.viewQuests.style.display = 'block';
+          dom.viewLogin7.style.display = 'none';
+        });
+        dom.tabBtnLogin7.addEventListener('click', () => {
+          dom.tabBtnLogin7.classList.add('active');
+          dom.tabBtnQuests.classList.remove('active');
+          dom.viewQuests.style.display = 'none';
+          dom.viewLogin7.style.display = 'block';
+        });
+      }
+      if (dom.btnClaimMegaChest) {
+        dom.btnClaimMegaChest.addEventListener('click', claimMegaChest);
+      }
+      if (dom.btnDoDailyLogin) {
+        dom.btnDoDailyLogin.addEventListener('click', doDailyLogin);
+      }
+
+      // Skin Shop Listeners
+      if (dom.btnSkinShop) {
+        dom.btnSkinShop.addEventListener('click', () => {
+          renderSkinShopModal();
+          dom.modalSkinShop.classList.add('active');
+        });
+      }
+      if (dom.btnCloseSkins) {
+        dom.btnCloseSkins.addEventListener('click', () => {
+          dom.modalSkinShop.classList.remove('active');
+        });
+      }
+
       dom.btnSoundToggle.addEventListener('click', () => {
         sfx.enabled = !sfx.enabled;
         dom.btnSoundToggle.textContent = sfx.enabled ? '🔊' : '🔇';
@@ -3821,6 +4459,8 @@
     // Initialize Game on Load
     window.addEventListener('DOMContentLoaded', () => {
       initEvents();
+      loadSavedSkins();
+      drawWheel();
       updateRankBadge();
       updateCardsUI();
       // Welcome speech

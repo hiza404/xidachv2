@@ -1678,11 +1678,15 @@
         <!-- Ad Perks (High CTR Monetization Mechanics) -->
         <div class="ad-perks-bar">
           <button class="perk-btn" id="btn-peek-ad" title="Xem 1 lá bài úp của Bot để tính toán">
-            <span>👁️ Soi Lá Úp Bot</span>
+            <span>👁️ Soi Lá Úp</span>
             <span class="ad-mini-pill">ADS</span>
           </button>
+          <button class="perk-btn" id="btn-scry-deck" title="Soi trước lá bài tiếp theo trên đỉnh bộ bài">
+            <span>🔮 Bói Lá Kế</span>
+            <span class="ad-mini-pill">HOT</span>
+          </button>
           <button class="perk-btn" id="btn-refill-points" title="Nhận 200 điểm tiếp tế miễn phí">
-            <span>🎁 Tiếp Tế Điểm</span>
+            <span>🎁 Tiếp Tế</span>
             <span class="ad-mini-pill">FREE</span>
           </button>
         </div>
@@ -1705,11 +1709,16 @@
     <footer class="actions-footer">
       
       <!-- Stake Selector (Visible before dealing) -->
-      <div class="stake-selector-row" id="stake-selector">
-        <button class="stake-btn" data-stake="20">🪙 20 Điểm</button>
-        <button class="stake-btn active" data-stake="50">🪙 50 Điểm</button>
-        <button class="stake-btn" data-stake="100">🪙 100 Điểm</button>
-        <button class="stake-btn" data-stake="200">🪙 200 Điểm</button>
+      <div class="stake-selector-scroll-wrap">
+        <div class="stake-selector-row" id="stake-selector">
+          <button class="stake-btn" data-stake="10">🪙 10đ</button>
+          <button class="stake-btn" data-stake="20">🪙 20đ</button>
+          <button class="stake-btn active" data-stake="50">🪙 50đ</button>
+          <button class="stake-btn" data-stake="100">🪙 100đ</button>
+          <button class="stake-btn" data-stake="200">🪙 200đ</button>
+          <button class="stake-btn" data-stake="500">🪙 500đ</button>
+          <button class="stake-btn" data-stake="1000">🪙 1000đ</button>
+        </div>
       </div>
 
       <!-- Deal Button (When round is ready to start) -->
@@ -1991,7 +2000,7 @@
         trait: 'Ăn chắc mặc bền (16đ là dằn)',
         risk: 'low',
         minStand: 16,
-        requiredRankName: 'Đồng',
+        requiredRankName: 'Tập Sự',
         minRankPoints: 0,
         quotes: {
           start: [
@@ -2024,8 +2033,8 @@
         trait: 'Liều mạng (17đ vẫn thích rút)',
         risk: 'high',
         minStand: 18,
-        requiredRankName: 'Bạc',
-        minRankPoints: 300,
+        requiredRankName: 'Đồng Đoàn',
+        minRankPoints: 500,
         quotes: {
           start: [
             "Ván này anh dằn mặt chú em trong 3 nốt nhạc!",
@@ -2057,8 +2066,8 @@
         trait: 'Hệ tâm linh (Rút theo ngày chẵn/lẻ)',
         risk: 'medium',
         minStand: 16,
-        requiredRankName: 'Vàng',
-        minRankPoints: 700,
+        requiredRankName: 'Bạc Tinh Anh',
+        minRankPoints: 1000,
         quotes: {
           start: [
             "Ăn hột vịt lộn xả xui chưa cưng mà đòi đấu?",
@@ -2090,8 +2099,8 @@
         trait: 'Lắm điểm nhiều cúp (Tính xác suất)',
         risk: 'pro',
         minStand: 17,
-        requiredRankName: 'Bạch Kim',
-        minRankPoints: 1300,
+        requiredRankName: 'Vàng Phú Quý',
+        minRankPoints: 1800,
         quotes: {
           start: [
             "Anh không thiếu gì ngoài điểm Rank, chịu nổi nhiệt không?",
@@ -2115,82 +2124,205 @@
             "Khá lắm, lâu rồi mới có người làm anh bớt giàu!"
           ]
         }
+      },
+      {
+        id: 'chu_tich',
+        name: 'Chủ Tịch Giấu Nghề',
+        avatar: '🕶️',
+        trait: 'Đọc vị đối thủ (Chuyên gia bắt non)',
+        risk: 'cunning',
+        minStand: 16,
+        requiredRankName: 'Bạch Kim',
+        minRankPoints: 2800,
+        quotes: {
+          start: [
+            "Chủ tịch giả vờ làm gà mờ và cái kết!",
+            "Đừng nhìn bề ngoài mà đoán thực lực đối phương.",
+            "Cứ dằn non đi, xem ai là người hối hận trước!"
+          ],
+          playerHit: [
+            "Nhịp tim chú đang tăng rồi đấy, có chắc muốn rút thêm?",
+            "Rút thêm đi, tôi đang chờ chú quắc đấy."
+          ],
+          playerBust: [
+            "Đúng như kịch bản tôi đã tính toán!",
+            "Quá non và xanh xao trước chủ tịch!"
+          ],
+          botWin: [
+            "Cái kết đã được dự báo từ lá bài đầu tiên.",
+            "Muốn lên Kim Cương thì phải học thêm nhiều."
+          ],
+          botLose: [
+            "Thú vị đấy, chú em làm tôi bắt đầu hứng thú rồi!",
+            "Một sai sót nhỏ trong tính toán, ván sau sẽ khác!"
+          ]
+        }
+      },
+      {
+        id: 'than_bai',
+        name: 'Thiên Tôn Thần Bài',
+        avatar: '⚡',
+        trait: 'Tuyệt kỹ đếm nọc bài & ngũ linh vô song',
+        risk: 'god',
+        minStand: 17,
+        requiredRankName: 'Cao Thủ',
+        minRankPoints: 6000,
+        quotes: {
+          start: [
+            "Ván này ta đã nhìn thấy trước 5 lá bài tương lai!",
+            "Đấu với thần bài? Dũng khí đáng khen ngợi!",
+            "Cầm lá bài lên và cảm nhận khí chất cao thủ đi!"
+          ],
+          playerHit: [
+            "Lá bài ấy sẽ định đoạt số phận ván đấu của ngươi!",
+            "Khí thế tốt! Nhưng thiên mệnh đã thuộc về ta."
+          ],
+          playerBust: [
+            "Thiên mệnh khó cãi, quắc là lẽ đương nhiên!",
+            "Thần bài không cần nhìn cũng biết ngươi quá 21 điểm."
+          ],
+          botWin: [
+            "Huyền thoại vẫn mãi là huyền thoại trên Top 1 FB!",
+            "Giao nộp điểm thách đấu và tiếp tục tu luyện đi!"
+          ],
+          botLose: [
+            "Không thể nào! Ngươi phá giải được thế bài của ta?",
+            "Trời sinh Thần Bài sao còn sinh ra kỳ phùng địch thủ?!"
+          ]
+        }
       }
     ];
 
-    // --- RANK TIERS & PROGRESSION ---
     const RANK_TIERS = [
       {
-        id: 'dong',
-        name: 'Đồng (Tân Thủ)',
-        shortName: 'Đồng',
-        icon: '🥉',
+        id: 'tap_su',
+        name: 'Tập Sự (Giai Đoạn 1)',
+        shortName: 'Tập Sự',
+        icon: '🪵',
         min: 0,
-        max: 299,
+        max: 199,
+        badgeColor: '#8d6e63',
+        unlockedBotId: 'bac_ba',
+        unlockedStake: 10,
+        perk: 'Mở khóa Bác Ba Tạp Hóa & Mức thách đấu 10đ',
+        winBonus: 0
+      },
+      {
+        id: 'tan_thu',
+        name: 'Tân Thủ (Giai Đoạn 2)',
+        shortName: 'Tân Thủ',
+        icon: '🥉',
+        min: 200,
+        max: 499,
         badgeColor: '#cd7f32',
         unlockedBotId: 'bac_ba',
         unlockedStake: 20,
-        perk: 'Mở khóa Bác Ba Tạp Hóa & Mức thách đấu 20đ'
+        perk: 'Mở khóa Mức thách đấu 20đ & Tiếp tế +5%',
+        winBonus: 5
       },
       {
-        id: 'bac',
-        name: 'Bạc (Thực Tập)',
-        shortName: 'Bạc',
-        icon: '🥈',
-        min: 300,
-        max: 699,
-        badgeColor: '#cbd5e1',
+        id: 'dong_doan',
+        name: 'Đồng Đoàn (Chiến Binh)',
+        shortName: 'Đồng Đoàn',
+        icon: '🛡️',
+        min: 500,
+        max: 999,
+        badgeColor: '#b45309',
         unlockedBotId: 'tuan_gay',
         unlockedStake: 50,
-        perk: 'Mở khóa Tuấn "Gáy Sớm" & Mức thách đấu 50đ'
+        perk: 'Mở khóa Tuấn "Gáy Sớm" & Mức 50đ',
+        winBonus: 10
       },
       {
-        id: 'vang',
-        name: 'Vàng (Chiến Thần)',
-        shortName: 'Vàng',
-        icon: '🏆',
-        min: 700,
-        max: 1299,
-        badgeColor: '#f59e0b',
+        id: 'bac_tinh_anh',
+        name: 'Bạc Tinh Anh',
+        shortName: 'Bạc',
+        icon: '🥈',
+        min: 1000,
+        max: 1799,
+        badgeColor: '#cbd5e1',
         unlockedBotId: 'co_bay',
         unlockedStake: 100,
-        perk: 'Mở khóa Cô Bảy Vịt Lộn & Mức thách đấu 100đ'
+        perk: 'Mở khóa Cô Bảy Vịt Lộn, Mức 100đ & Bùa Bói Bài',
+        winBonus: 15
+      },
+      {
+        id: 'vang_phu_quy',
+        name: 'Vàng Phú Quý',
+        shortName: 'Vàng',
+        icon: '🥇',
+        min: 1800,
+        max: 2799,
+        badgeColor: '#f59e0b',
+        unlockedBotId: 'dai_gia',
+        unlockedStake: 200,
+        perk: 'Mở khóa Đại Gia Phố Huyện & Mức 200đ',
+        winBonus: 20
       },
       {
         id: 'bach_kim',
-        name: 'Bạch Kim (Cao Thủ)',
+        name: 'Bạch Kim Uy Quyền',
         shortName: 'Bạch Kim',
         icon: '💎',
-        min: 1300,
-        max: 2199,
+        min: 2800,
+        max: 4199,
         badgeColor: '#38bdf8',
-        unlockedBotId: 'dai_gia',
+        unlockedBotId: 'chu_tich',
         unlockedStake: 200,
-        perk: 'Mở khóa Đại Gia Phố Huyện & Mức thách đấu 200đ'
+        perk: 'Mở khóa Chủ Tịch Giấu Nghề & Khung Viền Bạch Kim',
+        winBonus: 25
       },
       {
         id: 'kim_cuong',
-        name: 'Kim Cương (Bậc Thầy)',
+        name: 'Kim Cương Bất Bại',
         shortName: 'Kim Cương',
         icon: '👑',
-        min: 2200,
-        max: 3499,
+        min: 4200,
+        max: 5999,
         badgeColor: '#a855f7',
         unlockedBotId: null,
-        unlockedStake: 200,
-        perk: 'Huy hiệu Kim Cương tỏa sáng & Thưởng Thắng +20%'
+        unlockedStake: 500,
+        perk: 'Mở khóa Mức 500đ & Hiệu ứng Kim Cương Tỏa Sáng',
+        winBonus: 30
       },
       {
-        id: 'thach_dau',
-        name: 'Thách Đấu (Huyền Thoại)',
-        shortName: 'Thách Đấu',
-        icon: '🔥',
-        min: 3500,
-        max: Infinity,
+        id: 'cao_thu',
+        name: 'Cao Thủ Dằn Mặt',
+        shortName: 'Cao Thủ',
+        icon: '🔮',
+        min: 6000,
+        max: 8499,
+        badgeColor: '#ec4899',
+        unlockedBotId: 'than_bai',
+        unlockedStake: 500,
+        perk: 'Mở khóa Thiên Tôn Thần Bài & Thế Dằn Non Thưởng +20%',
+        winBonus: 35
+      },
+      {
+        id: 'dai_cao_thu',
+        name: 'Đại Cao Thủ',
+        shortName: 'Đại Cao Thủ',
+        icon: '⚔️',
+        min: 8500,
+        max: 11999,
         badgeColor: '#ef4444',
         unlockedBotId: null,
-        unlockedStake: 200,
-        perk: 'Vương miện Huyền Thoại & Top 1 Facebook Gaming'
+        unlockedStake: 1000,
+        perk: 'Mở khóa Mức 1,000đ & Hào Quang Lửa Đỏ VIP',
+        winBonus: 40
+      },
+      {
+        id: 'than_bai',
+        name: 'Thần Bài Đại Thánh',
+        shortName: 'Thần Bài',
+        icon: '⚡',
+        min: 12000,
+        max: Infinity,
+        badgeColor: '#eab308',
+        unlockedBotId: null,
+        unlockedStake: 1000,
+        perk: 'Vương Miện Hoàng Gia 3D & Vinh Danh Top 1 Facebook',
+        winBonus: 50
       }
     ];
 
@@ -2199,8 +2331,8 @@
       score: 1000,
       streak: 0,
       stake: 50,
-      currentBot: BOT_CHARACTERS[2], // Cô Bảy Vịt Lộn (mở từ Rank Vàng 700đ)
-      currentTierId: 'vang',
+      currentBot: BOT_CHARACTERS[2], // Cô Bảy Vịt Lộn (Bạc Tinh Anh 1000đ)
+      currentTierId: 'bac_tinh_anh',
       deck: [],
       playerCards: [],
       dealerCards: [],
@@ -2209,14 +2341,19 @@
       lastBustCard: null,
       canRescueBust: true,
       hasPeeked: false,
+      hasScryed: false,
+      isBluffing: false,
+      bestHandName: 'Xì Dách ⚡',
       friendsLeaderboard: [
+        { name: "Thiên Tôn Thần Bài", score: 6850, avatar: "⚡", rank: "Cao Thủ" },
+        { name: "Chủ Tịch Giấu Nghề", score: 3850, avatar: "🕶️", rank: "Bạch Kim" },
         { name: "Tuấn 'Gáy Sớm'", score: 2850, avatar: "😎", rank: "Kim Cương" },
-        { name: "Hương Bé Bỏng (Bạn bè)", score: 1950, avatar: "👧", rank: "Bạch Kim" },
-        { name: "Đại Gia Phố Huyện", score: 1800, avatar: "🎩", rank: "Bạch Kim" },
-        { name: "Bạn (Chiến Thần)", score: 1000, avatar: "😎", rank: "Vàng", isMe: true },
-        { name: "Nam Shipper (Bạn bè)", score: 920, avatar: "🛵", rank: "Vàng" },
-        { name: "Cô Bảy Vịt Lộn", score: 750, avatar: "👵", rank: "Vàng" },
-        { name: "Bác Ba Tạp Hóa", score: 580, avatar: "👴", rank: "Bạc" }
+        { name: "Hương Bé Bỏng (Bạn bè)", score: 1950, avatar: "👧", rank: "Vàng" },
+        { name: "Đại Gia Phố Huyện", score: 1800, avatar: "🎩", rank: "Vàng" },
+        { name: "Bạn (Chiến Thần)", score: 1000, avatar: "😎", rank: "Bạc", isMe: true },
+        { name: "Nam Shipper (Bạn bè)", score: 920, avatar: "🛵", rank: "Đồng" },
+        { name: "Cô Bảy Vịt Lộn", score: 750, avatar: "👵", rank: "Đồng" },
+        { name: "Bác Ba Tạp Hóa", score: 580, avatar: "👴", rank: "Đồng" }
       ]
     };
 
@@ -2279,7 +2416,7 @@
        ========================================================= */
     function evaluateHand(cards, isDealer = false) {
       if (!cards || cards.length === 0) {
-        return { score: 0, status: 'empty', label: '0 điểm', canStand: false };
+        return { score: 0, status: 'empty', label: '0 điểm', canStand: false, multiplier: 1 };
       }
 
       const count = cards.length;
@@ -2288,12 +2425,12 @@
       // 1. Xét 2 lá đầu tiên (Đặc biệt)
       if (count === 2) {
         if (aceCount === 2) {
-          return { score: 22, status: 'xibang', label: 'XÌ BÀNG! 🌟', tier: 100, canStand: true };
+          return { score: 22, status: 'xibang', label: 'XÌ BÀNG! 🌟 (Ăn x3)', tier: 100, canStand: true, multiplier: 3.0 };
         }
         if (aceCount === 1) {
           const other = cards.find(c => !c.isAce);
           if (other && other.baseVal === 10) {
-            return { score: 21, status: 'xidach', label: 'XÌ DÁCH! ⚡', tier: 90, canStand: true };
+            return { score: 21, status: 'xidach', label: 'XÌ DÁCH! ⚡ (Ăn x2)', tier: 90, canStand: true, multiplier: 2.0 };
           }
         }
       }
@@ -2313,7 +2450,7 @@
             nextScores.push(s + av);
           });
         });
-        possibleScores = Array.from(new Set(nextScores));
+        possibleScores = [...new Set(nextScores)];
       }
 
       const validScores = possibleScores.filter(s => s <= 21);
@@ -2324,50 +2461,90 @@
         bestScore = Math.min(...possibleScores);
       }
 
-      // 3. Xét Ngũ Linh (5 lá và <= 21 điểm)
+      // Special hand conditions
+      const isFlush = count >= 3 && cards.every(c => c.suit === cards[0].suit);
+      const isTriple = count === 3 && cards[0].label === cards[1].label && cards[1].label === cards[2].label;
+
+      // 3. Xét Lục Linh (6 lá <= 21 điểm - Jackpot x5)
+      if (count === 6 && bestScore <= 21) {
+        return {
+          score: bestScore,
+          status: 'luclinh',
+          label: `LỤC LINH THẦN THÁNH (${bestScore}đ) 🎆`,
+          tier: 85,
+          canStand: true,
+          multiplier: 5.0,
+          isFlush,
+          isTriple
+        };
+      }
+
+      // 4. Xét Ngũ Linh (5 lá <= 21 điểm)
       if (count === 5 && bestScore <= 21) {
         return {
           score: bestScore,
           status: 'ngulinh',
-          label: `NGŨ LINH (${bestScore}đ) 👑`,
+          label: `NGŨ LINH (${bestScore}đ) 👑 (Ăn x2.5)`,
           tier: 80,
-          canStand: true
+          canStand: true,
+          multiplier: 2.5,
+          isFlush,
+          isTriple
         };
       }
 
-      // 4. Xét Quắc (> 21 điểm)
+      // 5. Xét Quắc (> 21 điểm)
       if (bestScore > 21) {
         return {
           score: bestScore,
           status: 'bust',
           label: `QUẮC (${bestScore}đ) 💥`,
           tier: 10,
-          canStand: false
+          canStand: false,
+          multiplier: 1.0,
+          isFlush: false,
+          isTriple: false
         };
       }
 
-      // 5. Xét Đủ tuổi / Dằn non
+      // 6. Xét Đủ tuổi / Dằn non
       const minAge = isDealer ? 15 : 16;
       if (bestScore < minAge) {
         return {
           score: bestScore,
           status: 'non',
-          label: `${bestScore}đ (Dằn Non < ${minAge})`,
+          label: `${bestScore}đ (Non < ${minAge})`,
           tier: 20,
-          canStand: false
+          canStand: !isDealer, // Cho phép người chơi Dằn Non (Lừa Cái)
+          canBluff: !isDealer,
+          multiplier: 1.0,
+          isFlush,
+          isTriple
         };
+      }
+
+      let tagLabel = `${bestScore} điểm`;
+      let mult = 1.0;
+      if (isTriple) {
+        tagLabel = `TAM HOA (${bestScore}đ) 🔥 (x2)`;
+        mult = 2.0;
+      } else if (isFlush) {
+        tagLabel = `${bestScore}đ (ĐỒNG CHẤT ${cards[0].suit}) ✨ (+50%)`;
+        mult = 1.5;
       }
 
       return {
         score: bestScore,
         status: 'valid',
-        label: `${bestScore} điểm`,
+        label: tagLabel,
         tier: 30 + bestScore,
-        canStand: true
+        canStand: true,
+        multiplier: mult,
+        isFlush,
+        isTriple
       };
     }
 
-    // --- DOM ELEMENTS CACHE ---
     const dom = {
       scoreDisplay: document.getElementById('score-display'),
       streakDisplay: document.getElementById('streak-count'),
@@ -2443,7 +2620,25 @@
       adProgressBar: document.getElementById('ad-progress-bar'),
       btnClaimReward: document.getElementById('btn-claim-ad-reward'),
       adTitle: document.getElementById('ad-title'),
-      adIcon: document.getElementById('ad-icon')
+      adIcon: document.getElementById('ad-icon'),
+
+      btnScryDeck: document.getElementById('btn-scry-deck'),
+      tabBtnFriends: document.getElementById('tab-btn-friends'),
+      tabBtnSeason: document.getElementById('tab-btn-season'),
+      lbViewFriends: document.getElementById('lb-view-friends'),
+      lbViewSeason: document.getElementById('lb-view-season'),
+      btnOpenFlex: document.getElementById('btn-open-flex'),
+
+      modalFlexCard: document.getElementById('modal-flex-card'),
+      btnCloseFlex: document.getElementById('btn-close-flex'),
+      btnCopyTaunt: document.getElementById('btn-copy-taunt'),
+      flexAvatarChar: document.getElementById('flex-avatar-char'),
+      flexName: document.getElementById('flex-name'),
+      flexRankPill: document.getElementById('flex-rank-pill'),
+      flexScoreVal: document.getElementById('flex-score-val'),
+      flexStreakVal: document.getElementById('flex-streak-val'),
+      flexBestHand: document.getElementById('flex-best-hand'),
+      flexTauntQuote: document.getElementById('flex-taunt-quote')
     };
 
     // --- BOT DIALOGUE HELPER ---
@@ -2629,13 +2824,23 @@
       // 3. Update Hit / Stand Button Status
       if (GameState.turn === 'player') {
         dom.btnHit.disabled = (GameState.playerCards.length >= 5 || playerEval.status === 'bust');
-        dom.btnStand.disabled = !playerEval.canStand;
-        if (!playerEval.canStand) {
-          dom.btnStand.title = "Chưa đủ 16 điểm để dằn!";
+        if (playerEval.status === 'non' && GameState.playerCards.length >= 2) {
+          dom.btnStand.disabled = false;
+          dom.btnStand.classList.add('bluff-btn');
+          dom.btnStand.querySelector('span').textContent = `🎭 Dằn Non (${playerEval.score}đ - Lừa Cái)`;
+          dom.btnStand.title = "Mạo hiểm dằn non dưới 16đ để lừa Nhà Cái quắc bài!";
+        } else if (playerEval.canStand) {
+          dom.btnStand.disabled = false;
+          dom.btnStand.classList.remove('bluff-btn');
+          dom.btnStand.querySelector('span').textContent = `✋ Dằn Bài (${playerEval.score}đ)`;
+          dom.btnStand.title = "Dằn bài bảo toàn điểm số";
         } else {
-          dom.btnStand.title = "Dằn bài";
+          dom.btnStand.disabled = true;
+          dom.btnStand.classList.remove('bluff-btn');
+          dom.btnStand.querySelector('span').textContent = "✋ Dằn Bài";
         }
         dom.btnPeekAd.disabled = GameState.hasPeeked;
+        if (dom.btnScryDeck) dom.btnScryDeck.disabled = GameState.hasScryed;
       }
 
       updateRankBadge();
@@ -2762,10 +2967,13 @@
       document.querySelectorAll('.stake-btn').forEach(btn => {
         const stakeVal = parseInt(btn.dataset.stake, 10);
         let reqPoints = 0;
-        let reqRank = 'Đồng';
-        if (stakeVal === 50) { reqPoints = 300; reqRank = 'Bạc'; }
-        else if (stakeVal === 100) { reqPoints = 700; reqRank = 'Vàng'; }
-        else if (stakeVal === 200) { reqPoints = 1300; reqRank = 'Bạch Kim'; }
+        let reqRank = 'Tập Sự';
+        if (stakeVal === 20) { reqPoints = 200; reqRank = 'Tân Thủ'; }
+        else if (stakeVal === 50) { reqPoints = 500; reqRank = 'Đồng Đoàn'; }
+        else if (stakeVal === 100) { reqPoints = 1000; reqRank = 'Bạc Tinh Anh'; }
+        else if (stakeVal === 200) { reqPoints = 1800; reqRank = 'Vàng Phú Quý'; }
+        else if (stakeVal === 500) { reqPoints = 4200; reqRank = 'Kim Cương Bất Bại'; }
+        else if (stakeVal === 1000) { reqPoints = 8500; reqRank = 'Đại Cao Thủ'; }
 
         if (GameState.score < reqPoints) {
           btn.classList.add('locked');
@@ -2791,6 +2999,8 @@
       GameState.turn = 'dealing';
       GameState.canRescueBust = true;
       GameState.hasPeeked = false;
+      GameState.hasScryed = false;
+      GameState.isBluffing = false;
       GameState.lastBustCard = null;
 
       // Cleanly clear previous hands
@@ -2911,7 +3121,14 @@
       const pEval = evaluateHand(GameState.playerCards, false);
       if (!pEval.canStand) return;
 
-      sfx.playFlip();
+      if (pEval.status === 'non') {
+        GameState.isBluffing = true;
+        sfx.playSparkle();
+        showBotSpeech("Ủa? Dằn non lừa tao hả mậy? Để coi ai quắc trước!", 3000);
+      } else {
+        GameState.isBluffing = false;
+        sfx.playFlip();
+      }
       endPlayerTurn();
     }
 
@@ -2920,6 +3137,7 @@
       dom.btnHit.disabled = true;
       dom.btnStand.disabled = true;
       dom.btnPeekAd.disabled = true;
+      if (dom.btnScryDeck) dom.btnScryDeck.disabled = true;
 
       // Dealer reveals hidden card
       sfx.playFlip();
@@ -2964,6 +3182,14 @@
           } else if (bot.id === 'dai_gia') {
             if (dEval.score < 16) shouldHit = true;
             else if (dEval.score === 16 && pEval.score > 16) shouldHit = true;
+          } else if (bot.id === 'chu_tich') {
+            if (GameState.isBluffing && dEval.score >= 15) shouldHit = false;
+            else shouldHit = (dEval.score < 17);
+          } else if (bot.id === 'than_bai') {
+            if (dEval.score < 17) shouldHit = true;
+            else if (dEval.score === 17 && pEval.score >= 18) shouldHit = (Math.random() < 0.65);
+          } else {
+            shouldHit = (dEval.score < 16);
           }
         }
 
@@ -2994,13 +3220,26 @@
       let multiplier = 1;
       let reason = '';
 
-      if (p.status === 'xibang' && d.status === 'xibang') {
+      // 1. Xét Thế Dằn Non (Lừa Cái)
+      if (GameState.isBluffing) {
+        if (d.status === 'bust') {
+          result = 'win';
+          multiplier = 1.8;
+          reason = `Lừa Cái Thành Công! Dằn non ${p.score}đ thắng Nhà Cái Quắc (${d.score}đ) x1.8!`;
+          GameState.bestHandName = `Dằn Non (${p.score}đ) 🎭`;
+        } else {
+          result = 'lose';
+          multiplier = 1.0;
+          reason = `Lừa Cái Thất Bại! Chưa đủ 16 tuổi (${p.score}đ) bị phạt đền bài!`;
+        }
+      } else if (p.status === 'xibang' && d.status === 'xibang') {
         result = 'draw';
         reason = 'Cả hai cùng Xì Bàng! Huề cờ!';
       } else if (p.status === 'xibang') {
         result = 'win';
-        multiplier = 2.5;
-        reason = 'Xì Bàng Thần Thánh! Ăn x2.5';
+        multiplier = 3.0;
+        reason = 'Xì Bàng Thần Thánh! Ăn x3';
+        GameState.bestHandName = 'Xì Bàng 🌟';
       } else if (d.status === 'xibang') {
         result = 'lose';
         multiplier = 2.0;
@@ -3010,16 +3249,27 @@
         reason = 'Cả hai cùng Xì Dách! Huề cờ!';
       } else if (p.status === 'xidach') {
         result = 'win';
-        multiplier = 1.5;
-        reason = 'Xì Dách Thắng Lớn! Ăn x1.5';
+        multiplier = 2.0;
+        reason = 'Xì Dách Thắng Lớn! Ăn x2';
+        GameState.bestHandName = 'Xì Dách ⚡';
       } else if (d.status === 'xidach') {
         result = 'lose';
         reason = 'Nhà cái Xì Dách!';
+      } else if (p.status === 'luclinh') {
+        result = 'win';
+        multiplier = 5.0;
+        reason = 'LỤC LINH THẦN THÁNH! Ăn x5 Jackpot!';
+        GameState.bestHandName = 'Lục Linh 🎆';
+      } else if (d.status === 'luclinh') {
+        result = 'lose';
+        multiplier = 3.0;
+        reason = 'Nhà cái Lục Linh Thần Thánh!';
       } else if (p.status === 'ngulinh' && d.status === 'ngulinh') {
         if (p.score < d.score) {
           result = 'win';
-          multiplier = 2.0;
-          reason = `Ngũ Linh (${p.score}đ vs ${d.score}đ)! Ăn x2`;
+          multiplier = 2.5;
+          reason = `Ngũ Linh (${p.score}đ vs ${d.score}đ)! Ăn x2.5`;
+          GameState.bestHandName = `Ngũ Linh (${p.score}đ) 👑`;
         } else if (p.score > d.score) {
           result = 'lose';
           reason = `Ngũ Linh (${p.score}đ vs ${d.score}đ)!`;
@@ -3029,8 +3279,9 @@
         }
       } else if (p.status === 'ngulinh') {
         result = 'win';
-        multiplier = 2.0;
-        reason = 'Ngũ Linh Xuất Sắc! Ăn x2';
+        multiplier = 2.5;
+        reason = 'Ngũ Linh Xuất Sắc! Ăn x2.5';
+        GameState.bestHandName = `Ngũ Linh (${p.score}đ) 👑`;
       } else if (d.status === 'ngulinh') {
         result = 'lose';
         multiplier = 2.0;
@@ -3055,6 +3306,25 @@
           result = 'draw';
           reason = `Cùng ${p.score} điểm! Hòa!`;
         }
+      }
+
+      // Thưởng Thế Bài Đặc Biệt (Đồng Chất & Tam Hoa)
+      if (result === 'win' && !GameState.isBluffing) {
+        if (p.isTriple) {
+          multiplier += 1.0;
+          reason += ' + Thưởng Tam Hoa x2 🔥';
+          GameState.bestHandName = `Tam Hoa (${p.score}đ) 🔥`;
+        } else if (p.isFlush) {
+          multiplier += 0.5;
+          reason += ` + Thưởng Đồng Chất ${GameState.playerCards[0].suit} (+50%) ✨`;
+          GameState.bestHandName = `Đồng Chất ${GameState.playerCards[0].suit} ✨`;
+        }
+      }
+
+      // Cộng thêm Win Bonus của Cấp Bậc Rank
+      const curTier = getCurrentRankTier();
+      if (result === 'win' && curTier.winBonus > 0) {
+        multiplier += (curTier.winBonus / 100);
       }
 
       // Process Outcome
@@ -3279,6 +3549,36 @@
     }
 
     // --- LEADERBOARD MODAL ---
+    function triggerScryDeck() {
+      if (!GameState.roundActive || GameState.turn !== 'player') {
+        alert("Chỉ bói được bài khi đang trong lượt rút của bạn!");
+        return;
+      }
+      if (GameState.hasScryed) {
+        alert("Mỗi ván bài bạn chỉ được bói bài 1 lần!");
+        return;
+      }
+      if (!GameState.deck || GameState.deck.length === 0) return;
+
+      startAdSimulator("THIÊN CƠ BÓI BÀI", "Đang kết nối thần bài xem trước nọc bài...", () => {
+        GameState.hasScryed = true;
+        if (dom.btnScryDeck) dom.btnScryDeck.disabled = true;
+        const topCard = GameState.deck[GameState.deck.length - 1];
+        const nextCards = [...GameState.playerCards, topCard];
+        const nextEval = evaluateHand(nextCards, false);
+
+        let advice = '';
+        if (nextEval.status === 'bust') {
+          advice = `⚠️ Lá tiếp theo trên cọc là [${topCard.label} ${topCard.suit} - ${topCard.baseVal}đ]. Nếu rút bạn sẽ lên ${nextEval.score}đ (QUẮC BÀI)! Hãy DẰN BÀI hoặc DẰN NON ngay!`;
+        } else {
+          advice = `✅ Lá tiếp theo trên cọc là [${topCard.label} ${topCard.suit} - ${topCard.baseVal}đ]. Rút sẽ lên ${nextEval.score} điểm (${nextEval.label})! An toàn, hãy tự tin rút thêm!`;
+        }
+
+        sfx.playSparkle();
+        showBotSpeech(`🔮 Thần Bài Bói Bài: ${advice}`, 6000);
+      });
+    }
+
     function renderLeaderboard() {
       dom.lbList.innerHTML = '';
       GameState.friendsLeaderboard.forEach((user, index) => {
@@ -3297,6 +3597,21 @@
         `;
         dom.lbList.appendChild(row);
       });
+    }
+
+    function openFlexCardModal() {
+      const curRank = getCurrentRankTier();
+      dom.flexAvatarChar.textContent = '😎';
+      dom.flexName.textContent = 'Bạn (Chiến Thần)';
+      dom.flexRankPill.textContent = `${curRank.icon} ${curRank.name.toUpperCase()}`;
+      dom.flexRankPill.style.color = curRank.badgeColor;
+      dom.flexScoreVal.textContent = `${GameState.score.toLocaleString()}đ`;
+      dom.flexStreakVal.textContent = `x${GameState.streak} Ván 🔥`;
+      dom.flexBestHand.textContent = GameState.bestHandName || 'Xì Dách ⚡';
+      dom.flexTauntQuote.textContent = `"Tôi vừa đạt chuỗi ${GameState.streak} trận thắng tại cấp bậc ${curRank.shortName} với ${GameState.score.toLocaleString()}đ! Có ai trên Facebook dám vào đây đọ tay son không? 🃏🔥"`;
+
+      dom.modalFlexCard.classList.add('active');
+      triggerConfetti();
     }
 
     // --- CONFETTI PARTICLE SYSTEM ---
@@ -3373,10 +3688,13 @@
           const stakeVal = parseInt(target.dataset.stake, 10);
 
           let reqPoints = 0;
-          let reqRank = 'Đồng';
-          if (stakeVal === 50) { reqPoints = 300; reqRank = 'Bạc'; }
-          else if (stakeVal === 100) { reqPoints = 700; reqRank = 'Vàng'; }
-          else if (stakeVal === 200) { reqPoints = 1300; reqRank = 'Bạch Kim'; }
+          let reqRank = 'Tập Sự';
+          if (stakeVal === 20) { reqPoints = 200; reqRank = 'Tân Thủ'; }
+          else if (stakeVal === 50) { reqPoints = 500; reqRank = 'Đồng Đoàn'; }
+          else if (stakeVal === 100) { reqPoints = 1000; reqRank = 'Bạc Tinh Anh'; }
+          else if (stakeVal === 200) { reqPoints = 1800; reqRank = 'Vàng Phú Quý'; }
+          else if (stakeVal === 500) { reqPoints = 4200; reqRank = 'Kim Cương Bất Bại'; }
+          else if (stakeVal === 1000) { reqPoints = 8500; reqRank = 'Đại Cao Thủ'; }
 
           if (GameState.score < reqPoints) {
             alert(`🔒 Cần đạt Cấp Bậc ${reqRank} (${reqPoints.toLocaleString()} điểm) để mở khóa mức thách đấu ${stakeVal} điểm!`);
@@ -3403,6 +3721,50 @@
       // Rewarded Ad Perks
       dom.btnPeekAd.addEventListener('click', triggerPeekDealerCard);
       dom.btnRefillPoints.addEventListener('click', triggerRefillPoints);
+      if (dom.btnScryDeck) {
+        dom.btnScryDeck.addEventListener('click', triggerScryDeck);
+      }
+
+      // Leaderboard Tabs
+      if (dom.tabBtnFriends && dom.tabBtnSeason) {
+        dom.tabBtnFriends.addEventListener('click', () => {
+          dom.tabBtnFriends.classList.add('active');
+          dom.tabBtnSeason.classList.remove('active');
+          dom.lbViewFriends.style.display = 'block';
+          dom.lbViewSeason.style.display = 'none';
+        });
+        dom.tabBtnSeason.addEventListener('click', () => {
+          dom.tabBtnSeason.classList.add('active');
+          dom.tabBtnFriends.classList.remove('active');
+          dom.lbViewFriends.style.display = 'none';
+          dom.lbViewSeason.style.display = 'block';
+        });
+      }
+
+      // Flex Card (Khoe Thành Tích)
+      if (dom.btnOpenFlex) {
+        dom.btnOpenFlex.addEventListener('click', () => {
+          openFlexCardModal();
+        });
+      }
+      if (dom.btnCloseFlex) {
+        dom.btnCloseFlex.addEventListener('click', () => {
+          dom.modalFlexCard.classList.remove('active');
+        });
+      }
+      if (dom.btnCopyTaunt) {
+        dom.btnCopyTaunt.addEventListener('click', () => {
+          const curRank = getCurrentRankTier();
+          const tauntText = `🃏 [XÌ DÁCH PHỐ] Tôi đang giữ chuỗi ${GameState.streak} trận thắng tại Rank ${curRank.shortName} (${GameState.score.toLocaleString()} điểm)! Thách bạn vào lật kèo được tôi trên Facebook Gaming! 🏆🔥`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(tauntText).then(() => {
+              alert("✅ Đã sao chép lời thách đấu và thành tích! Bạn có thể dán lên Facebook Story hoặc gửi qua Messenger cho bạn bè ngay!");
+            });
+          } else {
+            alert("✅ Lời thách đấu:\\n" + tauntText);
+          }
+        });
+      }
 
       // Cứu Quắc Modal
       dom.btnDoRescue.addEventListener('click', () => {

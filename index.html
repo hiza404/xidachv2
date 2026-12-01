@@ -5181,8 +5181,21 @@
         startInterstitialAdScreen();
       },
 
+      async resolveLeaderboard(baseName) {
+        if (!this.isFB || typeof FBInstant === 'undefined' || !FBInstant.getLeaderboardAsync || !baseName) return null;
+        const ctxId = (FBInstant.context && FBInstant.context.getID) ? FBInstant.context.getID() : null;
+        const candidates = ctxId ? [`${baseName}.${ctxId}`, baseName] : [baseName];
+        for (const name of candidates) {
+          try {
+            const lb = await FBInstant.getLeaderboardAsync(name);
+            if (lb) return lb;
+          } catch (e) {}
+        }
+        return null;
+      },
+
       submitLeaderboardScore() {
-        if (!this.isFB || typeof FBInstant === 'undefined' || !FBInstant.getLeaderboardAsync) return;
+        if (!this.isFB || typeof FBInstant === 'undefined') return;
         if (this.submitScoreTimer) clearTimeout(this.submitScoreTimer);
         this.submitScoreTimer = setTimeout(async () => {
           const curRank = getCurrentRankTier();
@@ -5191,11 +5204,18 @@
             streak: GameState.streak
           });
           const intScore = Math.max(0, Math.round(GameState.score));
-          for (const lbName of [FB_CONFIG.LEADERBOARD_GLOBAL, FB_CONFIG.LEADERBOARD_WEEKLY]) {
-            if (!lbName) continue;
+          for (const baseName of [FB_CONFIG.LEADERBOARD_GLOBAL, FB_CONFIG.LEADERBOARD_WEEKLY]) {
+            const lb = await this.resolveLeaderboard(baseName);
+            if (lb) {
+              try {
+                await lb.setScoreAsync(intScore, extraData);
+              } catch (e) {}
+            }
+          }
+          // Hỗ trợ thêm Instant Tournaments nếu có giải đấu đang mở
+          if (FBInstant.tournament && FBInstant.tournament.postScoreAsync) {
             try {
-              const lb = await FBInstant.getLeaderboardAsync(lbName);
-              await lb.setScoreAsync(intScore, extraData);
+              await FBInstant.tournament.postScoreAsync(intScore);
             } catch (e) {}
           }
         }, 800);
@@ -5229,8 +5249,9 @@
       async fetchFacebookLeaderboard(mode = 'global') {
         if (!this.isFB || typeof FBInstant === 'undefined' || !FBInstant.getLeaderboardAsync) return;
         try {
-          const lbName = (mode === 'season') ? FB_CONFIG.LEADERBOARD_WEEKLY : FB_CONFIG.LEADERBOARD_GLOBAL;
-          const lb = await FBInstant.getLeaderboardAsync(lbName);
+          const baseName = (mode === 'season') ? FB_CONFIG.LEADERBOARD_WEEKLY : FB_CONFIG.LEADERBOARD_GLOBAL;
+          const lb = await this.resolveLeaderboard(baseName);
+          if (!lb) return;
 
           if (mode === 'friends') {
             const entries = await lb.getConnectedPlayerEntriesAsync(25, 0);

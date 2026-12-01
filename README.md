@@ -4,14 +4,12 @@ Phiên bản game **Xì Dách Offline đấu AI Bot** hoàn chỉnh, tích hợp
 
 ---
 
-## 🚀 1. Cách Mở & Chơi Ngay
+## 🚀 1. Cách Chạy Thử & Build Lên Facebook Instant Games
 Không cần cài đặt `Node.js` hay thuê VPS ngoài (Dùng hosting miễn phí 100% của Facebook). 
-- **Cách 1**: Nhấp đúp chuột trực tiếp vào file [`index.html`](file:///home/vinicorp/Bản%20tải%20về/xidachv2/index.html) để mở bằng bất kỳ trình duyệt nào (Chrome, Edge, Safari, Firefox).
-- **Cách 2**: Chạy server cục bộ nếu muốn kiểm tra trên mạng LAN / Điện thoại:
-  ```bash
-  python3 -m http.server 8080
-  # Mở http://localhost:8080 trên trình duyệt
-  ```
+- **Chơi thử Offline**: Nhấp đúp chuột trực tiếp vào file [`index.html`](file:///home/vinicorp/Bản%20tải%20về/xidachv2/index.html) hoặc chạy `python3 -m http.server 8080`.
+- **Khóa chế độ dọc (`PORTRAIT`)**: Cấu hình chuẩn Meta trong [`fbapp-config.json`](file:///home/vinicorp/Bản%20tải%20về/xidachv2/fbapp-config.json) + màn hình nhắc xoay dọc tự động trên trình duyệt di động.
+- **Tích hợp Facebook SDK v8.0 (`FBBridge`)**: Hỗ trợ sẵn Quảng cáo có thưởng (Rewarded Video), Quảng cáo xen kẽ (Interstitial), Lưu điểm Cloud (`player.setDataAsync`), Chia sẻ thẻ thách đấu Messenger (`shareAsync` / `context.chooseAsync`) và BXH đa người chơi (**Toàn Server FB**, **Bạn Bè FB**, **Đua Top Tuần**).
+- **Build file `.zip` nộp Facebook**: Chạy `./build-fb.sh` để đóng gói `dist/xidach-pho-fb.zip`. Xem chi tiết tại [`DEPLOY_FACEBOOK.md`](file:///home/vinicorp/Bản%20tải%20về/xidachv2/DEPLOY_FACEBOOK.md).
 
 ---
 

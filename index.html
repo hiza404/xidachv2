@@ -2,9 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Xì Dách Phố - Đấu Trí Rank Bạn Bè</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+  <script src="https://connect.facebook.net/en_US/fbinstant.8.0.js"></script>
   <style>
     :root {
       --bg-wood: #1e130c;
@@ -2261,9 +2262,125 @@
       line-height: 1.5;
       color: #e2e8f0;
     }
+
+    /* === PORTRAIT MODE LOCK & MOBILE SAFE AREA === */
+    html, body {
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+    @media (max-width: 520px) {
+      body {
+        padding: 0;
+        align-items: stretch;
+      }
+      #game-container {
+        max-width: 100%;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border-width: 5px;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
+
+    #portrait-guard-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #13273e 0%, #050914 100%);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #fff;
+    }
+    @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+      #portrait-guard-overlay {
+        display: flex;
+      }
+    }
+    .rotate-phone-icon {
+      font-size: 54px;
+      margin-bottom: 12px;
+      animation: rotatePhoneHint 1.6s ease-in-out infinite;
+    }
+    @keyframes rotatePhoneHint {
+      0%, 100% { transform: rotate(90deg); }
+      50% { transform: rotate(0deg); }
+    }
+
+    /* === FACEBOOK AVATAR IMAGES & MULTI-PLAYER LEADERBOARD === */
+    .player-avatar-mini img,
+    .lb-avatar img,
+    .flex-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+    .lb-sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+    .lb-sync-badge.offline {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+    .lb-tabs-row {
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .lb-tab-btn {
+      font-size: 11px;
+      padding: 7px 6px;
+      white-space: nowrap;
+    }
+    .lb-my-rank-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.28), rgba(15, 23, 42, 0.9));
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .lb-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Portrait Orientation Lock Guard for Mobile Browsers -->
+  <div id="portrait-guard-overlay">
+    <div class="rotate-phone-icon">📱</div>
+    <h3 style="color: #fbbf24; font-size: 18px; margin-bottom: 6px;">Chế Độ Màn Hình Dọc</h3>
+    <p style="font-size: 13px; color: #cbd5e1; max-width: 280px;">
+      Vui lòng xoay dọc điện thoại để trải nghiệm Xì Dách Phố mượt mà nhất!
+    </p>
+  </div>
 
   <div id="game-container">
     <canvas id="fx-canvas"></canvas>
@@ -2274,7 +2391,7 @@
       <div class="player-profile-mini">
         <div class="player-avatar-mini" id="my-avatar">😎</div>
         <div class="player-info-text">
-          <span class="player-name">Bạn (Chiến Thần)</span>
+          <span class="player-name" id="my-name-label">Bạn (Chiến Thần)</span>
           <span class="rank-badge-tag" id="rank-badge">🥈 Bạc Tinh Anh</span>
         </div>
       </div>
@@ -2597,22 +2714,32 @@
     <div class="modal-overlay" id="modal-leaderboard">
       <div class="modal-box">
         <div class="modal-icon-big">🏆</div>
-        <h3 class="modal-title">Đấu Trí Rank & Đua Top</h3>
+        <h3 class="modal-title">Đấu Trí Rank & Đua Top FB</h3>
+        <div class="lb-sync-badge offline" id="lb-mode-badge">⚡ BXH Thử Nghiệm Offline (Tự đồng bộ khi lên FB)</div>
         
         <div class="lb-tabs-row">
-          <button class="lb-tab-btn active" id="tab-btn-friends">👥 Bạn Bè FB</button>
-          <button class="lb-tab-btn" id="tab-btn-season">🎁 Đua Top Tuần</button>
+          <button class="lb-tab-btn active" id="tab-btn-global">🌍 Toàn FB</button>
+          <button class="lb-tab-btn" id="tab-btn-friends">👥 Bạn Bè FB</button>
+          <button class="lb-tab-btn" id="tab-btn-season">🎁 Top Tuần</button>
         </div>
 
-        <!-- View 1: Friends Leaderboard -->
-        <div class="lb-view active" id="lb-view-friends">
-          <p class="modal-desc" style="margin-bottom: 6px;">Cạnh tranh Rank Xì Dách cùng hội bạn bè Facebook!</p>
-          <div class="leaderboard-list" id="lb-list">
-            <!-- Populated by JS -->
+        <!-- View 1: Multi-Player Leaderboard (Global & Friends) -->
+        <div class="lb-view active" id="lb-view-list">
+          <div class="lb-my-rank-bar" id="lb-my-rank-bar">
+            <span>Hạng của bạn: <strong id="lb-my-rank-pos" style="color: #fbbf24;">#--</strong></span>
+            <span id="lb-my-rank-score" style="color: #38bdf8;">⭐ 1,000đ</span>
           </div>
-          <button class="btn-primary" style="width: 100%; margin-top: 6px;" id="btn-open-flex">
-            📢 Khoe Rank & Gáy Lên Facebook
-          </button>
+          <div class="leaderboard-list" id="lb-list">
+            <!-- Populated by JS (Real FB entries or local simulation) -->
+          </div>
+          <div class="lb-actions-row">
+            <button class="btn-primary" style="font-size: 11.5px; padding: 9px 6px;" id="btn-challenge-fb">
+              ⚔️ Thách Bạn FB
+            </button>
+            <button class="btn-primary" style="font-size: 11.5px; padding: 9px 6px;" id="btn-open-flex">
+              📢 Khoe Rank FB
+            </button>
+          </div>
         </div>
 
         <!-- View 2: Weekly Season & Rewards ("Đua Top Được Gì?") -->
@@ -2620,8 +2747,8 @@
           <div class="season-timer-card">
             <span class="season-timer-icon">⏳</span>
             <div class="season-timer-info">
-              <span class="season-timer-label">MÙA 12: ĐẠI CHIẾN PHỐ HUYỆN</span>
-              <span class="season-timer-val" id="season-countdown">Kết thúc sau: 2 ngày 14 giờ 20 phút</span>
+              <span class="season-timer-label">MÙA ĐUA TOP TUẦN FACEBOOK</span>
+              <span class="season-timer-val" id="season-countdown">Kết thúc Chủ Nhật 23:59</span>
             </div>
           </div>
 
@@ -2801,9 +2928,19 @@
 
   <script>
     /* =========================================================
-       XÌ DÁCH PHỐ - ENGINE LÕI & CƠ CHẾ ADS MONETIZATION
+       XÌ DÁCH PHỐ - ENGINE LÕI, ADS & FACEBOOK INSTANT GAMES SDK
        Phù hợp 100% chính sách duyệt Meta Instant Games & Facebook
        ========================================================= */
+
+    // --- CẤU HÌNH FACEBOOK INSTANT GAMES & QUẢNG CÁO ---
+    // Sau khi tạo App & Placement trên developers.facebook.com, dán ID thật vào đây:
+    const FB_CONFIG = {
+      REWARDED_AD_ID: 'YOUR_REWARDED_PLACEMENT_ID',
+      INTERSTITIAL_AD_ID: 'YOUR_INTERSTITIAL_PLACEMENT_ID',
+      LEADERBOARD_GLOBAL: 'xidach_global_rank',
+      LEADERBOARD_WEEKLY: 'xidach_weekly_rank',
+      INTERSTITIAL_EVERY_N_ROUNDS: 5
+    };
 
     // --- Web Audio API Synthesizer (100% Offline, không lỗi file ngoài) ---
     class SoundFX {
@@ -3306,6 +3443,25 @@
       loginClaimed: false,
       activeTableSkin: 'navy',
       activeDeckSkin: 'classic',
+      roundsPlayedSession: 0,
+      activeLeaderboardTab: 'global',
+      playerProfile: {
+        id: 'local_me',
+        name: 'Bạn (Chiến Thần)',
+        photo: null
+      },
+      globalLeaderboard: [
+        { name: "Minh Quân (Hà Nội)", score: 9450, avatar: "🦁", rank: "Đại Cao Thủ", streak: 9 },
+        { name: "Thiên Tôn Thần Bài", score: 6850, avatar: "⚡", rank: "Cao Thủ", streak: 7 },
+        { name: "Bảo Ngọc (Sài Gòn)", score: 5120, avatar: "🌸", rank: "Kim Cương", streak: 5 },
+        { name: "Chủ Tịch Giấu Nghề", score: 3850, avatar: "🕶️", rank: "Bạch Kim", streak: 4 },
+        { name: "Tuấn 'Gáy Sớm'", score: 2850, avatar: "😎", rank: "Bạch Kim", streak: 3 },
+        { name: "Hoàng Long Pro", score: 2150, avatar: "🐉", rank: "Vàng", streak: 2 },
+        { name: "Hương Bé Bỏng (Bạn bè)", score: 1950, avatar: "👧", rank: "Vàng", streak: 4 },
+        { name: "Bạn (Chiến Thần)", score: 1000, avatar: "😎", rank: "Bạc", isMe: true },
+        { name: "Nam Shipper (Bạn bè)", score: 920, avatar: "🛵", rank: "Đồng", streak: 1 },
+        { name: "Bác Ba Tạp Hóa", score: 580, avatar: "👴", rank: "Đồng", streak: 1 }
+      ],
       friendsLeaderboard: [
         { name: "Thiên Tôn Thần Bài", score: 6850, avatar: "⚡", rank: "Cao Thủ" },
         { name: "Chủ Tịch Giấu Nghề", score: 3850, avatar: "🕶️", rank: "Bạch Kim" },
@@ -3585,10 +3741,18 @@
       adIcon: document.getElementById('ad-icon'),
 
       btnScryDeck: document.getElementById('btn-scry-deck'),
+      myAvatar: document.getElementById('my-avatar'),
+      myNameLabel: document.getElementById('my-name-label'),
+      tabBtnGlobal: document.getElementById('tab-btn-global'),
       tabBtnFriends: document.getElementById('tab-btn-friends'),
       tabBtnSeason: document.getElementById('tab-btn-season'),
-      lbViewFriends: document.getElementById('lb-view-friends'),
+      lbViewList: document.getElementById('lb-view-list'),
       lbViewSeason: document.getElementById('lb-view-season'),
+      lbModeBadge: document.getElementById('lb-mode-badge'),
+      lbMyRankPos: document.getElementById('lb-my-rank-pos'),
+      lbMyRankScore: document.getElementById('lb-my-rank-score'),
+      btnChallengeFb: document.getElementById('btn-challenge-fb'),
+      seasonCountdown: document.getElementById('season-countdown'),
       btnOpenFlex: document.getElementById('btn-open-flex'),
 
       modalFlexCard: document.getElementById('modal-flex-card'),
@@ -3921,13 +4085,18 @@
         dom.progRankSub.textContent = `${GameState.score.toLocaleString()}đ (Cấp Tối Đa)`;
       }
 
-      // Update my score in friends leaderboard
-      const meRow = GameState.friendsLeaderboard.find(f => f.isMe);
-      if (meRow) {
-        meRow.score = GameState.score;
-        meRow.rank = curRank.shortName;
-      }
-      GameState.friendsLeaderboard.sort((a, b) => b.score - a.score);
+      // Update my score in local fallback leaderboards
+      [GameState.friendsLeaderboard, GameState.globalLeaderboard].forEach(list => {
+        const meRow = list.find(f => f.isMe);
+        if (meRow) {
+          meRow.name = GameState.playerProfile.name || 'Bạn (Chiến Thần)';
+          if (GameState.playerProfile.photo) meRow.photo = GameState.playerProfile.photo;
+          meRow.score = GameState.score;
+          meRow.rank = curRank.shortName;
+          meRow.streak = GameState.streak;
+        }
+        list.sort((a, b) => b.score - a.score);
+      });
 
       updateStakeLocks();
     }
@@ -4398,13 +4567,20 @@
     function concludeRound() {
       GameState.roundActive = false;
       GameState.turn = 'idle';
+      GameState.roundsPlayedSession = (GameState.roundsPlayedSession || 0) + 1;
       updateRankBadge();
+      FBBridge.savePlayerData();
+      FBBridge.submitLeaderboardScore();
 
       setTimeout(() => {
-        dom.stakeSelector.style.display = 'flex';
+        dom.stakeSelector.style.display = 'grid';
         dom.btnDeal.style.display = 'block';
         dom.turnActions.style.display = 'none';
         dom.resultBanner.classList.remove('active');
+
+        if (GameState.roundsPlayedSession % FB_CONFIG.INTERSTITIAL_EVERY_N_ROUNDS === 0) {
+          FBBridge.maybeShowInterstitial();
+        }
       }, 2200);
     }
 
@@ -4483,13 +4659,32 @@
         checkRankProgression(prevScore, GameState.score);
         sfx.playSparkle();
         updateRankBadge();
+        FBBridge.savePlayerData();
+        FBBridge.submitLeaderboardScore();
         showGamePopup({ icon: "🎁", title: "Tiếp Tế Thành Công!", message: "Chúc mừng! Bạn vừa nhận được +200 Điểm Thách Đấu tiếp tế!", type: "success", buttonText: "Nhận Ngay" });
       });
     }
 
-    // --- REWARDED VIDEO AD SIMULATOR ENGINE ---
+    // --- REWARDED VIDEO AD ENGINE (REAL FACEBOOK ADS + OFFLINE SIMULATOR FALLBACK) ---
     let adTimer = null;
-    function startAdSimulator(title, subtitle, onComplete) {
+    async function startAdSimulator(title, subtitle, onComplete) {
+      // Nếu đang chạy trên Facebook Instant Games và đã dán Rewarded Ad ID thật -> chạy Ads Facebook thật!
+      if (FBBridge.canUseRealRewardedAd()) {
+        const watched = await FBBridge.showRewardedAd();
+        if (watched) {
+          if (onComplete) onComplete();
+        } else {
+          showGamePopup({
+            icon: '📺',
+            title: 'Quảng Cáo Chưa Sẵn Sàng',
+            message: 'Hệ thống quảng cáo Facebook đang tải hoặc bạn đã đóng sớm. Vui lòng thử lại sau vài giây!',
+            type: 'warning'
+          });
+        }
+        return;
+      }
+
+      // Fallback Trình Mô Phỏng Ads 5s khi chạy Offline hoặc chưa cấu hình Placement ID
       dom.adTitle.textContent = title;
       dom.adIcon.textContent = ['🎮', '🏎️', '⚔️', '🎁'][Math.floor(Math.random() * 4)];
       dom.adScreen.classList.add('active');
@@ -4597,30 +4792,489 @@
       });
     }
 
+    // --- FACEBOOK INSTANT GAMES BRIDGE (ADS, CLOUD SAVE, MULTI-PLAYER LEADERBOARDS) ---
+    const FBBridge = {
+      isFB: false,
+      supportedAPIs: [],
+      rewardedAd: null,
+      rewardedReady: false,
+      interstitialAd: null,
+      interstitialReady: false,
+      saveTimer: null,
+      submitScoreTimer: null,
+      liveGlobalEntries: null,
+      liveFriendsEntries: null,
+      liveMyRank: null,
+
+      hasRealId(id) {
+        return Boolean(id && typeof id === 'string' && !id.startsWith('YOUR_'));
+      },
+
+      canUseRealRewardedAd() {
+        return this.isFB &&
+          this.hasRealId(FB_CONFIG.REWARDED_AD_ID) &&
+          this.supportedAPIs.includes('getRewardedVideoAsync');
+      },
+
+      canUseRealInterstitialAd() {
+        return this.isFB &&
+          this.hasRealId(FB_CONFIG.INTERSTITIAL_AD_ID) &&
+          this.supportedAPIs.includes('getInterstitialAdAsync');
+      },
+
+      loadLocalState() {
+        try {
+          const raw = localStorage.getItem('xidach_pho_save_v1');
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          this.applySavedState(saved);
+        } catch (e) {}
+      },
+
+      applySavedState(saved) {
+        if (!saved || typeof saved !== 'object') return;
+        if (typeof saved.score === 'number' && !Number.isNaN(saved.score)) {
+          GameState.score = Math.max(0, Math.round(saved.score));
+        }
+        if (typeof saved.streak === 'number') GameState.streak = Math.max(0, saved.streak);
+        if (saved.bestHandName) GameState.bestHandName = saved.bestHandName;
+        if (saved.inventory && typeof saved.inventory === 'object') {
+          GameState.inventory = { ...GameState.inventory, ...saved.inventory };
+        }
+        if (saved.activeTableSkin) GameState.activeTableSkin = saved.activeTableSkin;
+        if (saved.activeDeckSkin) GameState.activeDeckSkin = saved.activeDeckSkin;
+
+        const today = new Date().toDateString();
+        if (saved.questsDate === today && Array.isArray(saved.dailyQuests)) {
+          GameState.dailyQuests = GameState.dailyQuests.map(q => {
+            const match = saved.dailyQuests.find(sq => sq.id === q.id);
+            return match ? { ...q, progress: match.progress || 0, claimed: Boolean(match.claimed) } : q;
+          });
+          GameState.megaChestClaimed = Boolean(saved.megaChestClaimed);
+        }
+
+        if (typeof saved.loginDay === 'number') {
+          if (saved.lastLoginDate && saved.lastLoginDate !== today) {
+            GameState.loginDay = saved.loginClaimed ? ((saved.loginDay % 7) + 1) : saved.loginDay;
+            GameState.loginClaimed = false;
+          } else {
+            GameState.loginDay = saved.loginDay;
+            GameState.loginClaimed = Boolean(saved.loginClaimed);
+          }
+        }
+      },
+
+      savePlayerData() {
+        const today = new Date().toDateString();
+        const payload = {
+          score: GameState.score,
+          streak: GameState.streak,
+          bestHandName: GameState.bestHandName,
+          inventory: GameState.inventory,
+          dailyQuests: GameState.dailyQuests.map(q => ({ id: q.id, progress: q.progress, claimed: q.claimed })),
+          questsDate: today,
+          megaChestClaimed: GameState.megaChestClaimed,
+          loginDay: GameState.loginDay,
+          loginClaimed: GameState.loginClaimed,
+          lastLoginDate: today,
+          activeTableSkin: GameState.activeTableSkin,
+          activeDeckSkin: GameState.activeDeckSkin
+        };
+
+        try {
+          localStorage.setItem('xidach_pho_save_v1', JSON.stringify(payload));
+        } catch (e) {}
+
+        if (this.isFB && typeof FBInstant !== 'undefined' && FBInstant.player) {
+          if (this.saveTimer) clearTimeout(this.saveTimer);
+          this.saveTimer = setTimeout(() => {
+            FBInstant.player.setDataAsync(payload).catch(() => {});
+          }, 500);
+        }
+      },
+
+      syncPlayerHeaderUI() {
+        if (dom.myNameLabel) {
+          dom.myNameLabel.textContent = GameState.playerProfile.name || 'Bạn (Chiến Thần)';
+        }
+        if (dom.myAvatar) {
+          if (GameState.playerProfile.photo) {
+            dom.myAvatar.innerHTML = `<img src="${GameState.playerProfile.photo}" alt="avatar">`;
+          } else {
+            dom.myAvatar.textContent = '😎';
+          }
+        }
+        if (dom.lbModeBadge) {
+          if (this.isFB) {
+            dom.lbModeBadge.className = 'lb-sync-badge';
+            dom.lbModeBadge.textContent = '🟢 BXH Trực Tuyến Facebook (Đa Người Chơi)';
+          } else {
+            dom.lbModeBadge.className = 'lb-sync-badge offline';
+            dom.lbModeBadge.textContent = '⚡ BXH Thử Nghiệm Offline (Tự đồng bộ khi lên FB)';
+          }
+        }
+      },
+
+      async init() {
+        if (typeof FBInstant === 'undefined') {
+          this.syncPlayerHeaderUI();
+          return;
+        }
+
+        try {
+          const initPromise = FBInstant.initializeAsync();
+          const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('FB_TIMEOUT')), 700));
+          await Promise.race([initPromise, timeoutPromise]);
+
+          FBInstant.setLoadingProgress(50);
+          this.isFB = true;
+          this.supportedAPIs = FBInstant.getSupportedAPIs ? FBInstant.getSupportedAPIs() : [];
+
+          if (FBInstant.player) {
+            GameState.playerProfile = {
+              id: FBInstant.player.getID ? (FBInstant.player.getID() || 'fb_me') : 'fb_me',
+              name: FBInstant.player.getName ? (FBInstant.player.getName() || 'Bạn') : 'Bạn',
+              photo: FBInstant.player.getPhoto ? FBInstant.player.getPhoto() : null
+            };
+
+            try {
+              const cloudData = await FBInstant.player.getDataAsync([
+                'score', 'streak', 'bestHandName', 'inventory', 'dailyQuests',
+                'questsDate', 'megaChestClaimed', 'loginDay', 'loginClaimed',
+                'lastLoginDate', 'activeTableSkin', 'activeDeckSkin'
+              ]);
+              if (cloudData && Object.keys(cloudData).length > 0) {
+                this.applySavedState(cloudData);
+              }
+            } catch (e) {}
+          }
+
+          FBInstant.setLoadingProgress(100);
+          await FBInstant.startGameAsync();
+
+          this.syncPlayerHeaderUI();
+          loadSavedSkins();
+          updateRankBadge();
+
+          // Nạp trước quảng cáo & BXH thật trên Facebook
+          this.preloadRewardedAd();
+          this.preloadInterstitialAd();
+          this.submitLeaderboardScore();
+          this.fetchFacebookLeaderboard('global');
+        } catch (err) {
+          // Đang mở ở localhost / trình duyệt ngoài -> Chạy chế độ Offline mượt mà
+          this.isFB = false;
+          this.syncPlayerHeaderUI();
+        }
+      },
+
+      async preloadRewardedAd() {
+        if (!this.canUseRealRewardedAd()) return;
+        try {
+          this.rewardedReady = false;
+          this.rewardedAd = await FBInstant.getRewardedVideoAsync(FB_CONFIG.REWARDED_AD_ID);
+          await this.rewardedAd.loadAsync();
+          this.rewardedReady = true;
+        } catch (e) {
+          this.rewardedReady = false;
+        }
+      },
+
+      async showRewardedAd() {
+        if (!this.canUseRealRewardedAd()) return false;
+        try {
+          if (!this.rewardedAd || !this.rewardedReady) {
+            this.rewardedAd = await FBInstant.getRewardedVideoAsync(FB_CONFIG.REWARDED_AD_ID);
+            await this.rewardedAd.loadAsync();
+          }
+          await this.rewardedAd.showAsync();
+          this.rewardedReady = false;
+          this.preloadRewardedAd(); // Tải sẵn video kế tiếp
+          return true;
+        } catch (e) {
+          this.rewardedReady = false;
+          this.preloadRewardedAd();
+          return false;
+        }
+      },
+
+      async preloadInterstitialAd() {
+        if (!this.canUseRealInterstitialAd()) return;
+        try {
+          this.interstitialReady = false;
+          this.interstitialAd = await FBInstant.getInterstitialAdAsync(FB_CONFIG.INTERSTITIAL_AD_ID);
+          await this.interstitialAd.loadAsync();
+          this.interstitialReady = true;
+        } catch (e) {
+          this.interstitialReady = false;
+        }
+      },
+
+      async maybeShowInterstitial() {
+        if (!this.canUseRealInterstitialAd() || !this.interstitialAd || !this.interstitialReady) return;
+        try {
+          await this.interstitialAd.showAsync();
+          this.interstitialReady = false;
+          this.preloadInterstitialAd();
+        } catch (e) {
+          this.interstitialReady = false;
+          this.preloadInterstitialAd();
+        }
+      },
+
+      submitLeaderboardScore() {
+        if (!this.isFB || typeof FBInstant === 'undefined' || !FBInstant.getLeaderboardAsync) return;
+        if (this.submitScoreTimer) clearTimeout(this.submitScoreTimer);
+        this.submitScoreTimer = setTimeout(async () => {
+          const curRank = getCurrentRankTier();
+          const extraData = JSON.stringify({
+            rank: curRank.shortName,
+            streak: GameState.streak
+          });
+          const intScore = Math.max(0, Math.round(GameState.score));
+          for (const lbName of [FB_CONFIG.LEADERBOARD_GLOBAL, FB_CONFIG.LEADERBOARD_WEEKLY]) {
+            if (!lbName) continue;
+            try {
+              const lb = await FBInstant.getLeaderboardAsync(lbName);
+              await lb.setScoreAsync(intScore, extraData);
+            } catch (e) {}
+          }
+        }, 800);
+      },
+
+      parseLBEntries(entries) {
+        const myId = GameState.playerProfile.id;
+        return entries.map(entry => {
+          const p = entry.getPlayer();
+          let meta = { rank: 'Tân Thủ', streak: 0 };
+          try {
+            const rawExtra = entry.getExtraData ? entry.getExtraData() : null;
+            if (rawExtra) meta = { ...meta, ...JSON.parse(rawExtra) };
+          } catch (e) {}
+          const pScore = entry.getScore();
+          const tier = getCurrentRankTier(pScore);
+          return {
+            rankNum: entry.getRank(),
+            id: p.getID ? p.getID() : '',
+            name: p.getName ? p.getName() : 'Người chơi FB',
+            photo: p.getPhoto ? p.getPhoto() : null,
+            avatar: tier.icon,
+            score: pScore,
+            rank: meta.rank || tier.shortName,
+            streak: meta.streak || 0,
+            isMe: myId && p.getID && p.getID() === myId
+          };
+        });
+      },
+
+      async fetchFacebookLeaderboard(mode = 'global') {
+        if (!this.isFB || typeof FBInstant === 'undefined' || !FBInstant.getLeaderboardAsync) return;
+        try {
+          const lbName = (mode === 'season') ? FB_CONFIG.LEADERBOARD_WEEKLY : FB_CONFIG.LEADERBOARD_GLOBAL;
+          const lb = await FBInstant.getLeaderboardAsync(lbName);
+
+          if (mode === 'friends') {
+            const entries = await lb.getConnectedPlayerEntriesAsync(25, 0);
+            this.liveFriendsEntries = this.parseLBEntries(entries);
+          } else {
+            const entries = await lb.getEntriesAsync(25, 0);
+            this.liveGlobalEntries = this.parseLBEntries(entries);
+          }
+
+          if (lb.getPlayerEntryAsync) {
+            const myEntry = await lb.getPlayerEntryAsync();
+            if (myEntry) {
+              this.liveMyRank = myEntry.getRank();
+            }
+          }
+          if (dom.modalLeaderboard && dom.modalLeaderboard.classList.contains('active')) {
+            renderLeaderboard();
+          }
+        } catch (e) {}
+      },
+
+      async challengeFriends() {
+        if (this.isFB && typeof FBInstant !== 'undefined' && FBInstant.context && FBInstant.context.chooseAsync) {
+          try {
+            await FBInstant.context.chooseAsync();
+            const image = createFlexCardImage();
+            await FBInstant.updateAsync({
+              action: 'CUSTOM',
+              cta: 'Vào Đọ Bài Ngay!',
+              image,
+              text: {
+                default: `${GameState.playerProfile.name} đang giữ ${GameState.score.toLocaleString()} điểm tại Xì Dách Phố! Dám vào lật kèo không?`,
+              },
+              template: 'challenge_turn',
+              data: { challengerScore: GameState.score },
+              strategy: 'IMMEDIATE',
+              notification: 'PUSH'
+            });
+            showGamePopup({
+              icon: '⚔️',
+              title: 'Đã Gửi Lời Thách Đấu!',
+              message: 'Lời thách đấu đã được gửi qua Messenger cho bạn bè của bạn!',
+              type: 'success'
+            });
+            return;
+          } catch (e) {
+            if (e && e.code === 'USER_INPUT') return;
+          }
+        }
+        openFlexCardModal();
+      },
+
+      async shareFlexCard(tauntText) {
+        if (this.isFB && typeof FBInstant !== 'undefined' && FBInstant.shareAsync) {
+          try {
+            const image = createFlexCardImage();
+            await FBInstant.shareAsync({
+              intent: 'CHALLENGE',
+              image,
+              text: tauntText,
+              data: { challengerScore: GameState.score }
+            });
+            showGamePopup({
+              icon: '📢',
+              title: 'Đã Chia Sẻ Lên Facebook!',
+              message: 'Chứng chỉ Thần Bài của bạn đã sẵn sàng kéo bạn bè vào so tài!',
+              type: 'success',
+              buttonText: 'Tuyệt Vời!'
+            });
+            return;
+          } catch (e) {}
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(tauntText).then(() => {
+            showGamePopup({ icon: "📢", title: "Đã Sao Chép Thách Đấu!", message: "Bạn có thể dán ngay lên Facebook Story hoặc gửi qua Messenger cho bạn bè ngay!", type: "success", buttonText: "Xong" });
+          }).catch(() => {
+            showGamePopup({ icon: "📢", title: "Lời Thách Đấu Của Bạn", message: tauntText, type: "info", buttonText: "Đóng" });
+          });
+        } else {
+          showGamePopup({ icon: "📢", title: "Lời Thách Đấu Của Bạn", message: tauntText, type: "info", buttonText: "Đóng" });
+        }
+      }
+    };
+
+    function createFlexCardImage() {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 400;
+      const ctx = c.getContext('2d');
+      const curRank = getCurrentRankTier();
+
+      const grad = ctx.createLinearGradient(0, 0, 600, 400);
+      grad.addColorStop(0, '#13273e');
+      grad.addColorStop(1, '#090d16');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 400);
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(12, 12, 576, 376);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('🃏 XÌ DÁCH PHỐ • CHỨNG CHỈ THẦN BÀI', 36, 62);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(GameState.playerProfile.name || 'Chiến Thần Xì Dách', 36, 130);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`${curRank.icon} ${curRank.name}`, 36, 175);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 44px sans-serif';
+      ctx.fillText(`⭐ ${GameState.score.toLocaleString()} Điểm Rank`, 36, 250);
+
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`🔥 Chuỗi Thắng: x${GameState.streak}   •   Thế Đỉnh: ${GameState.bestHandName}`, 36, 305);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'italic 20px sans-serif';
+      ctx.fillText('"Dám vào Facebook Gaming đọ ván Xì Dách với tôi không?"', 36, 355);
+
+      return c.toDataURL('image/png');
+    }
+
+    function updateSeasonCountdown() {
+      if (!dom.seasonCountdown) return;
+      const now = new Date();
+      const dayOfWeek = now.getDay(); // 0 = Sunday
+      const daysUntilSunday = dayOfWeek === 0 ? 0 : 7 - dayOfWeek;
+      const end = new Date(now);
+      end.setDate(now.getDate() + daysUntilSunday);
+      end.setHours(23, 59, 59, 999);
+      const diffMs = Math.max(0, end - now);
+      const d = Math.floor(diffMs / 86400000);
+      const h = Math.floor((diffMs % 86400000) / 3600000);
+      const m = Math.floor((diffMs % 3600000) / 60000);
+      dom.seasonCountdown.textContent = `Còn lại: ${d} ngày ${h} giờ ${m} phút (Reset Chủ Nhật)`;
+    }
+
     function renderLeaderboard() {
+      if (!dom.lbList) return;
+      const mode = GameState.activeLeaderboardTab || 'global';
+      let rows = [];
+
+      if (mode === 'global') {
+        rows = (FBBridge.isFB && FBBridge.liveGlobalEntries)
+          ? FBBridge.liveGlobalEntries
+          : GameState.globalLeaderboard;
+      } else {
+        rows = (FBBridge.isFB && FBBridge.liveFriendsEntries)
+          ? FBBridge.liveFriendsEntries
+          : GameState.friendsLeaderboard;
+      }
+
       dom.lbList.innerHTML = '';
-      GameState.friendsLeaderboard.forEach((user, index) => {
-        const row = document.createElement('div');
-        row.className = `lb-row ${user.isMe ? 'me' : ''}`;
-        row.innerHTML = `
-          <div class="lb-left">
-            <span class="lb-rank-num">#${index + 1}</span>
-            <div class="lb-avatar">${user.avatar}</div>
-            <div>
-              <div class="lb-name">${user.name}</div>
-              <div style="font-size: 10px; color: #94a3b8;">${user.rank}</div>
+      if (!rows || rows.length === 0) {
+        dom.lbList.innerHTML = `<div style="text-align:center; padding: 20px; color:#94a3b8; font-size:12px;">Chưa có dữ liệu bạn bè chơi cùng. Hãy bấm "⚔️ Thách Bạn FB" để mời bạn bè cùng đua Top!</div>`;
+      } else {
+        rows.forEach((user, index) => {
+          const rankPos = user.rankNum || (index + 1);
+          const avatarHtml = user.photo
+            ? `<img src="${user.photo}" alt="avatar">`
+            : (user.avatar || '😎');
+          const row = document.createElement('div');
+          row.className = `lb-row ${user.isMe ? 'me' : ''}`;
+          row.innerHTML = `
+            <div class="lb-left">
+              <span class="lb-rank-num">#${rankPos}</span>
+              <div class="lb-avatar">${avatarHtml}</div>
+              <div>
+                <div class="lb-name">${user.name}</div>
+                <div style="font-size: 10px; color: #94a3b8;">${user.rank}${user.streak ? ` • 🔥x${user.streak}` : ''}</div>
+              </div>
             </div>
-          </div>
-          <div class="lb-score">⭐ ${user.score.toLocaleString()}</div>
-        `;
-        dom.lbList.appendChild(row);
-      });
+            <div class="lb-score">⭐ ${Number(user.score).toLocaleString()}</div>
+          `;
+          dom.lbList.appendChild(row);
+        });
+      }
+
+      // Cập nhật thanh Hạng của bạn
+      const myIdx = rows ? rows.findIndex(u => u.isMe) : -1;
+      const myPos = (mode === 'global' && FBBridge.liveMyRank)
+        ? `#${FBBridge.liveMyRank}`
+        : (myIdx !== -1 ? `#${rows[myIdx].rankNum || (myIdx + 1)}` : '#--');
+      if (dom.lbMyRankPos) dom.lbMyRankPos.textContent = myPos;
+      if (dom.lbMyRankScore) dom.lbMyRankScore.textContent = `⭐ ${GameState.score.toLocaleString()}đ`;
+      updateSeasonCountdown();
     }
 
     function openFlexCardModal() {
       const curRank = getCurrentRankTier();
-      dom.flexAvatarChar.textContent = '😎';
-      dom.flexName.textContent = 'Bạn (Chiến Thần)';
+      if (GameState.playerProfile.photo) {
+        dom.flexAvatarChar.innerHTML = `<img src="${GameState.playerProfile.photo}" alt="avatar">`;
+      } else {
+        dom.flexAvatarChar.textContent = '😎';
+      }
+      dom.flexName.textContent = GameState.playerProfile.name || 'Bạn (Chiến Thần)';
       dom.flexRankPill.textContent = `${curRank.icon} ${curRank.name.toUpperCase()}`;
       dom.flexRankPill.style.color = curRank.badgeColor;
       dom.flexScoreVal.textContent = `${GameState.score.toLocaleString()}đ`;
@@ -4844,6 +5498,8 @@
             sfx.playWin();
             triggerConfetti();
             updateRankBadge();
+            FBBridge.savePlayerData();
+            FBBridge.submitLeaderboardScore();
 
             // Save spin date
             wheelState.lastFreeSpinDate = today;
@@ -4885,6 +5541,8 @@
       sfx.playSparkle();
       triggerConfetti();
       updateRankBadge();
+      FBBridge.savePlayerData();
+      FBBridge.submitLeaderboardScore();
       renderDailyQuestsModal();
     }
 
@@ -4898,6 +5556,8 @@
       sfx.playWin();
       triggerConfetti();
       updateRankBadge();
+      FBBridge.savePlayerData();
+      FBBridge.submitLeaderboardScore();
       renderDailyQuestsModal();
       showGamePopup({ icon: "🎁", title: "Mở Hòm Thần Tài Ngày!", message: "Chúc mừng bạn nhận được:\n• +500 ⭐ Điểm Rank\n• +1 Bùa Bói Bài\n• +1 Vé Cứu Quắc", type: "success", buttonText: "Nhận Quà" });
     }
@@ -5011,6 +5671,8 @@
       sfx.playWin();
       triggerConfetti();
       updateRankBadge();
+      FBBridge.savePlayerData();
+      FBBridge.submitLeaderboardScore();
       renderLogin7Grid();
       showGamePopup({ icon: prize.icon, title: `Điểm Danh Ngày ${GameState.loginDay}`, message: `Điểm danh thành công!\nBạn nhận được: ${prize.label}`, type: "success", buttonText: "Tuyệt Vời!" });
     }
@@ -5143,20 +5805,30 @@
         dom.btnScryDeck.addEventListener('click', triggerScryDeck);
       }
 
-      // Leaderboard Tabs
-      if (dom.tabBtnFriends && dom.tabBtnSeason) {
-        dom.tabBtnFriends.addEventListener('click', () => {
-          dom.tabBtnFriends.classList.add('active');
-          dom.tabBtnSeason.classList.remove('active');
-          dom.lbViewFriends.style.display = 'block';
-          dom.lbViewSeason.style.display = 'none';
-        });
-        dom.tabBtnSeason.addEventListener('click', () => {
-          dom.tabBtnSeason.classList.add('active');
-          dom.tabBtnFriends.classList.remove('active');
-          dom.lbViewFriends.style.display = 'none';
-          dom.lbViewSeason.style.display = 'block';
-        });
+      // Leaderboard Tabs (Global FB / Friends FB / Weekly Season)
+      const setActiveLbTab = (tab) => {
+        GameState.activeLeaderboardTab = tab;
+        if (dom.tabBtnGlobal) dom.tabBtnGlobal.classList.toggle('active', tab === 'global');
+        if (dom.tabBtnFriends) dom.tabBtnFriends.classList.toggle('active', tab === 'friends');
+        if (dom.tabBtnSeason) dom.tabBtnSeason.classList.toggle('active', tab === 'season');
+
+        if (dom.lbViewList) dom.lbViewList.style.display = (tab === 'season') ? 'none' : 'block';
+        if (dom.lbViewSeason) dom.lbViewSeason.style.display = (tab === 'season') ? 'block' : 'none';
+
+        if (tab === 'global' || tab === 'friends') {
+          FBBridge.fetchFacebookLeaderboard(tab);
+          renderLeaderboard();
+        } else {
+          FBBridge.fetchFacebookLeaderboard('season');
+          updateSeasonCountdown();
+        }
+      };
+
+      if (dom.tabBtnGlobal) dom.tabBtnGlobal.addEventListener('click', () => setActiveLbTab('global'));
+      if (dom.tabBtnFriends) dom.tabBtnFriends.addEventListener('click', () => setActiveLbTab('friends'));
+      if (dom.tabBtnSeason) dom.tabBtnSeason.addEventListener('click', () => setActiveLbTab('season'));
+      if (dom.btnChallengeFb) {
+        dom.btnChallengeFb.addEventListener('click', () => FBBridge.challengeFriends());
       }
 
       // Flex Card (Khoe Thành Tích)
@@ -5174,13 +5846,7 @@
         dom.btnCopyTaunt.addEventListener('click', () => {
           const curRank = getCurrentRankTier();
           const tauntText = `🃏 [XÌ DÁCH PHỐ] Tôi đang giữ chuỗi ${GameState.streak} trận thắng tại Rank ${curRank.shortName} (${GameState.score.toLocaleString()} điểm)! Thách bạn vào lật kèo được tôi trên Facebook Gaming! 🏆🔥`;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(tauntText).then(() => {
-              showGamePopup({ icon: "📢", title: "Đã Sao Chép Thách Đấu!", message: "Bạn có thể dán ngay lên Facebook Story hoặc gửi qua Messenger cho bạn bè ngay!", type: "success", buttonText: "Xong" });
-            });
-          } else {
-            showGamePopup({ icon: "📢", title: "Lời Thách Đấu Của Bạn", message: tauntText, type: "info", buttonText: "Đóng" });
-          }
+          FBBridge.shareFlexCard(tauntText);
         });
       }
 
@@ -5208,6 +5874,7 @@
 
       // Leaderboard
       dom.btnLeaderboard.addEventListener('click', () => {
+        FBBridge.fetchFacebookLeaderboard(GameState.activeLeaderboardTab || 'global');
         renderLeaderboard();
         dom.modalLeaderboard.classList.add('active');
       });
@@ -5325,12 +5992,20 @@
 
     // Initialize Game on Load
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
+          window.screen.orientation.lock('portrait').catch(() => {});
+        }
+      } catch (e) {}
+
+      FBBridge.loadLocalState();
       initEvents();
       syncBotProfileUI();
       loadSavedSkins();
       drawWheel();
       updateRankBadge();
       updateCardsUI();
+      FBBridge.init();
       // Welcome speech
       setTimeout(() => {
         showBotSpeech("Vào bàn làm vài ván xem ai lên Top Rank Facebook trước nào!", 3500);

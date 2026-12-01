@@ -2417,7 +2417,7 @@
         </div>
 
         <button class="wheel-spin-btn" id="btn-spin-wheel">
-          <span>🎲 BẤM QUAY NGAY (MIỄN PHÍ)</span>
+          <span>BẤM QUAY NGAY (MIỄN PHÍ)</span>
         </button>
 
         <div style="font-size: 11px; color: #94a3b8; margin-top: 8px;" id="wheel-status-text">
@@ -4700,7 +4700,7 @@
       const today = new Date().toDateString();
       const isFree = (wheelState.lastFreeSpinDate !== today);
       if (isFree) {
-        dom.btnSpinWheel.querySelector('span').textContent = '🎲 BẤM QUAY NGAY (MIỄN PHÍ)';
+        dom.btnSpinWheel.querySelector('span').textContent = 'BẤM QUAY NGAY (MIỄN PHÍ)';
         dom.wheelStatusText.textContent = 'Lượt quay miễn phí hôm nay đã sẵn sàng!';
         dom.wheelStatusText.style.color = '#34d399';
       } else {

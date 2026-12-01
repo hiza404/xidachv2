@@ -2215,6 +2215,52 @@
       border: 1.5px solid rgba(245, 158, 11, 0.45);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
     }
+
+    /* === UNIVERSAL IN-GAME POPUP MODAL === */
+    .game-popup-overlay {
+      z-index: 200 !important;
+      background: rgba(5, 9, 18, 0.86);
+    }
+    .game-popup-box {
+      max-width: 340px;
+      border-width: 2px;
+      padding: 20px 18px 16px;
+    }
+    .game-popup-box.success {
+      border-color: #10b981;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88), 0 0 26px rgba(16, 185, 129, 0.35);
+    }
+    .game-popup-box.success .game-popup-title {
+      color: #34d399;
+    }
+    .game-popup-box.warning,
+    .game-popup-box.lock {
+      border-color: #f59e0b;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88), 0 0 26px rgba(245, 158, 11, 0.35);
+    }
+    .game-popup-box.warning .game-popup-title,
+    .game-popup-box.lock .game-popup-title {
+      color: #fbbf24;
+    }
+    .game-popup-box.info {
+      border-color: #38bdf8;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88), 0 0 26px rgba(56, 189, 248, 0.35);
+    }
+    .game-popup-box.info .game-popup-title {
+      color: #38bdf8;
+    }
+    .game-popup-icon {
+      font-size: 46px;
+      margin-bottom: 6px;
+      animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .game-popup-desc {
+      white-space: pre-line;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
   </style>
 </head>
 <body>
@@ -2711,6 +2757,18 @@
         </div>
         <button class="btn-action btn-deal" style="width: 100%; height: 48px;" id="btn-rank-up-confirm">
           <span>NHẬN NGAY & TIẾP TỤC ❯</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: THÔNG BÁO HỆ THỐNG (POPUP TRONG GAME) -->
+    <div class="modal-overlay game-popup-overlay" id="modal-game-popup">
+      <div class="modal-box game-popup-box info" id="game-popup-box">
+        <div class="modal-icon-big game-popup-icon" id="game-popup-icon">🔔</div>
+        <h3 class="modal-title game-popup-title" id="game-popup-title">Thông Báo</h3>
+        <p class="modal-desc game-popup-desc" id="game-popup-desc"></p>
+        <button class="btn-primary" style="width: 100%;" id="btn-close-game-popup">
+          Đã Hiểu
         </button>
       </div>
     </div>
@@ -3568,8 +3626,32 @@
       modalSkinShop: document.getElementById('modal-skin-shop'),
       btnCloseSkins: document.getElementById('btn-close-skins'),
       tableSkinGrid: document.getElementById('table-skin-grid'),
-      deckSkinGrid: document.getElementById('deck-skin-grid')
+      deckSkinGrid: document.getElementById('deck-skin-grid'),
+
+      modalGamePopup: document.getElementById('modal-game-popup'),
+      gamePopupBox: document.getElementById('game-popup-box'),
+      gamePopupIcon: document.getElementById('game-popup-icon'),
+      gamePopupTitle: document.getElementById('game-popup-title'),
+      gamePopupDesc: document.getElementById('game-popup-desc'),
+      btnCloseGamePopup: document.getElementById('btn-close-game-popup')
     };
+
+    // --- UNIVERSAL IN-GAME POPUP HELPER ---
+    function showGamePopup({ icon = '🔔', title = 'Thông Báo', message = '', type = 'info', buttonText = 'Đã Hiểu' }) {
+      if (!dom.modalGamePopup) return;
+      dom.gamePopupBox.className = `modal-box game-popup-box ${type}`;
+      dom.gamePopupIcon.textContent = icon;
+      dom.gamePopupTitle.textContent = title;
+      dom.gamePopupDesc.textContent = message;
+      dom.btnCloseGamePopup.textContent = buttonText;
+      dom.modalGamePopup.classList.add('active');
+    }
+
+    function closeGamePopup() {
+      if (dom.modalGamePopup) {
+        dom.modalGamePopup.classList.remove('active');
+      }
+    }
 
     // --- BOT DIALOGUE HELPER ---
     let speechTimeout = null;
@@ -3921,7 +4003,7 @@
       if (GameState.roundActive) return;
 
       if (GameState.score < GameState.stake) {
-        alert("Bạn không đủ điểm thách đấu! Bấm 'Tiếp Tế Điểm' để nhận 200 điểm miễn phí nhé!");
+        showGamePopup({ icon: "🪙", title: "Chưa Đủ Điểm Thách Đấu", message: "Bạn không đủ điểm cho mức thách đấu này!\nHãy bấm nút '🎁 Tiếp Tế' để nhận ngay 200 điểm miễn phí nhé!", type: "warning", buttonText: "Đã Hiểu" });
         return;
       }
 
@@ -4349,11 +4431,11 @@
     // Feature 2: Soi Lá Úp Của Bot
     function triggerPeekDealerCard() {
       if (!GameState.roundActive || GameState.turn !== 'player') {
-        alert("Chỉ soi được khi đang trong lượt rút của bạn!");
+        showGamePopup({ icon: "👁️", title: "Chưa Tới Lượt Soi", message: "Chỉ soi được lá úp của Nhà Cái khi đang trong lượt rút bài của bạn!", type: "warning" });
         return;
       }
       if (GameState.hasPeeked) {
-        alert("Bạn đã soi lá bài úp của Bot ở ván này rồi!");
+        showGamePopup({ icon: "👁️", title: "Đã Soi Ván Này", message: "Bạn đã soi lá bài úp của Nhà Cái ở ván bài này rồi!", type: "info" });
         return;
       }
 
@@ -4401,7 +4483,7 @@
         checkRankProgression(prevScore, GameState.score);
         sfx.playSparkle();
         updateRankBadge();
-        alert("🎉 Chúc mừng! Bạn vừa nhận được 200 Điểm Thách Đấu tiếp tế!");
+        showGamePopup({ icon: "🎁", title: "Tiếp Tế Thành Công!", message: "Chúc mừng! Bạn vừa nhận được +200 Điểm Thách Đấu tiếp tế!", type: "success", buttonText: "Nhận Ngay" });
       });
     }
 
@@ -4468,7 +4550,7 @@
 
         el.onclick = () => {
           if (isLocked) {
-            alert(`🔒 Bạn cần đạt Rank ${bot.requiredRankName} (${bot.minRankPoints.toLocaleString()} điểm) để khiêu chiến ${bot.name}! Hãy cày thêm điểm thách đấu nhé!`);
+            showGamePopup({ icon: "🔒", title: "Đối Thủ Chưa Mở Khóa", message: `Bạn cần đạt Rank ${bot.requiredRankName} (${bot.minRankPoints.toLocaleString()} điểm) để khiêu chiến ${bot.name}!\nHãy cày thêm điểm thách đấu nhé!`, type: "lock", buttonText: "Cày Rank Tiếp" });
             return;
           }
           GameState.currentBot = bot;
@@ -4486,11 +4568,11 @@
     // --- LEADERBOARD MODAL ---
     function triggerScryDeck() {
       if (!GameState.roundActive || GameState.turn !== 'player') {
-        alert("Chỉ bói được bài khi đang trong lượt rút của bạn!");
+        showGamePopup({ icon: "🔮", title: "Chưa Tới Lượt Bói", message: "Chỉ bói được lá bài kế tiếp khi đang trong lượt rút bài của bạn!", type: "warning" });
         return;
       }
       if (GameState.hasScryed) {
-        alert("Mỗi ván bài bạn chỉ được bói bài 1 lần!");
+        showGamePopup({ icon: "🔮", title: "Đã Bói Ván Này", message: "Mỗi ván bài bạn chỉ được sử dụng bùa Bói Lá Kế Tiếp 1 lần!", type: "info" });
         return;
       }
       if (!GameState.deck || GameState.deck.length === 0) return;
@@ -4769,7 +4851,7 @@
             checkWheelStatus();
 
             setTimeout(() => {
-              alert(`🎉 CHÚC MỪNG BẠN TRÚNG: ${prize.icon} ${prize.label}!`);
+              showGamePopup({ icon: prize.icon, title: "Chúc Mừng Trúng Thưởng!", message: `Bạn vừa quay trúng phần thưởng:\n${prize.icon} ${prize.label}!`, type: "success", buttonText: "Tuyệt Vời!" });
             }, 300);
           }
         };
@@ -4817,7 +4899,7 @@
       triggerConfetti();
       updateRankBadge();
       renderDailyQuestsModal();
-      alert("🎉 Bạn đã mở HÒM THẦN TÀI NGÀY: Nhận +500 ⭐, +1 Bùa Bói Bài, +1 Vé Cứu Quắc!");
+      showGamePopup({ icon: "🎁", title: "Mở Hòm Thần Tài Ngày!", message: "Chúc mừng bạn nhận được:\n• +500 ⭐ Điểm Rank\n• +1 Bùa Bói Bài\n• +1 Vé Cứu Quắc", type: "success", buttonText: "Nhận Quà" });
     }
 
     function renderDailyQuestsModal() {
@@ -4930,7 +5012,7 @@
       triggerConfetti();
       updateRankBadge();
       renderLogin7Grid();
-      alert(`🎉 Điểm danh Ngày ${GameState.loginDay} thành công! Nhận: ${prize.label}`);
+      showGamePopup({ icon: prize.icon, title: `Điểm Danh Ngày ${GameState.loginDay}`, message: `Điểm danh thành công!\nBạn nhận được: ${prize.label}`, type: "success", buttonText: "Tuyệt Vời!" });
     }
 
     // C. TỦ ĐỒ BÀN CHƠI & LƯNG BỘ BÀI (SKIN SHOP)
@@ -5033,7 +5115,7 @@
           else if (stakeVal === 1000) { reqPoints = 8500; reqRank = 'Đại Cao Thủ'; }
 
           if (GameState.score < reqPoints) {
-            alert(`🔒 Cần đạt Cấp Bậc ${reqRank} (${reqPoints.toLocaleString()} điểm) để mở khóa mức thách đấu ${stakeVal} điểm!`);
+            showGamePopup({ icon: "🔒", title: "Mức Thách Đấu Đang Khóa", message: `Cần đạt Cấp Bậc ${reqRank} (${reqPoints.toLocaleString()} điểm) để mở khóa mức thách đấu ${stakeVal} điểm!`, type: "lock", buttonText: "Đã Hiểu" });
             return;
           }
 
@@ -5094,10 +5176,10 @@
           const tauntText = `🃏 [XÌ DÁCH PHỐ] Tôi đang giữ chuỗi ${GameState.streak} trận thắng tại Rank ${curRank.shortName} (${GameState.score.toLocaleString()} điểm)! Thách bạn vào lật kèo được tôi trên Facebook Gaming! 🏆🔥`;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(tauntText).then(() => {
-              alert("✅ Đã sao chép lời thách đấu và thành tích! Bạn có thể dán lên Facebook Story hoặc gửi qua Messenger cho bạn bè ngay!");
+              showGamePopup({ icon: "📢", title: "Đã Sao Chép Thách Đấu!", message: "Bạn có thể dán ngay lên Facebook Story hoặc gửi qua Messenger cho bạn bè ngay!", type: "success", buttonText: "Xong" });
             });
           } else {
-            alert("✅ Lời thách đấu:\\n" + tauntText);
+            showGamePopup({ icon: "📢", title: "Lời Thách Đấu Của Bạn", message: tauntText, type: "info", buttonText: "Đóng" });
           }
         });
       }
@@ -5212,7 +5294,22 @@
         });
       }
 
-      dom.btnSoundToggle.addEventListener('click', () => {
+      // Universal Game Popup Listeners
+      if (dom.btnCloseGamePopup) {
+        dom.btnCloseGamePopup.addEventListener('click', closeGamePopup);
+      }
+      if (dom.modalGamePopup) {
+        dom.modalGamePopup.addEventListener('click', (e) => {
+          if (e.target === dom.modalGamePopup) closeGamePopup();
+        });
+      }
+      window.addEventListener('keydown', (e) => {
+        if ((e.key === 'Escape' || e.key === 'Enter') && dom.modalGamePopup && dom.modalGamePopup.classList.contains('active')) {
+          closeGamePopup();
+        }
+      });
+
+            dom.btnSoundToggle.addEventListener('click', () => {
         sfx.enabled = !sfx.enabled;
         dom.btnSoundToggle.textContent = sfx.enabled ? '🔊' : '🔇';
       });

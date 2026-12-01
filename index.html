@@ -1395,10 +1395,43 @@
     }
 
     .ad-sim-footer {
-      padding: 18px;
+      padding: 16px 18px;
       background: rgba(0,0,0,0.85);
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 76px;
       justify-content: center;
+    }
+
+    .ad-top-skip-btn {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #1e130c;
+      border: 1px solid #fef3c7;
+      border-radius: 16px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+      animation: popIn 0.2s ease;
+    }
+
+    .ad-top-cancel-btn {
+      background: rgba(255,255,255,0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ad-top-cancel-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
     }
 
     /* Leaderboard Modal */
@@ -2682,7 +2715,7 @@
         </p>
         <div class="modal-buttons">
           <button class="btn-ad-watch" id="btn-do-rescue">
-            <span>📺 Xem Video 5s: CỨU QUẮC (Hồi Lại Lá)</span>
+            <span>📺 Xem Hết Quảng Cáo: CỨU QUẮC</span>
           </button>
           <button class="btn-secondary" id="btn-accept-bust">
             <span>Chấp nhận thua (-điểm)</span>
@@ -2701,7 +2734,7 @@
         </p>
         <div class="modal-buttons">
           <button class="btn-ad-watch" id="btn-use-shield">
-            <span>📺 Xem Video 5s: BẢO VỆ CHUỖI THẮNG</span>
+            <span>📺 Xem Hết Quảng Cáo: BẢO VỆ CHUỖI</span>
           </button>
           <button class="btn-secondary" id="btn-skip-shield">
             <span>Mất chuỗi thắng</span>
@@ -2900,26 +2933,29 @@
       </div>
     </div>
 
-    <!-- FULLSCREEN REWARDED AD SIMULATOR -->
+    <!-- FULLSCREEN AD ENGINE (REWARDED FULL WATCH & 5-ROUND SKIPPABLE INTERSTITIAL) -->
     <div id="ad-simulator-screen">
       <div class="ad-sim-header">
-        <span class="ad-sim-badge">QUẢNG CÁO TÀI TRỢ</span>
+        <span class="ad-sim-badge" id="ad-sim-badge">QUẢNG CÁO NHẬN THƯỞNG</span>
         <div class="ad-sim-timer">
-          <span>Thưởng sau:</span>
-          <span id="ad-countdown-sec">5</span>s
+          <span id="ad-timer-label">Nhận thưởng sau:</span>
+          <span id="ad-countdown-text"><strong id="ad-countdown-sec">15</strong>s</span>
+          <button class="ad-top-skip-btn" id="btn-ad-top-skip" style="display: none;">⏭ Bỏ Qua</button>
+          <button class="ad-top-cancel-btn" id="btn-ad-cancel-early" style="display: none;">✕ Thoát</button>
         </div>
       </div>
       <div class="ad-sim-body">
         <div class="ad-sim-graphic" id="ad-icon">🎮</div>
         <h2 class="ad-sim-title" id="ad-title">Cờ Tướng Phố - Chơi Ngay!</h2>
-        <p class="ad-sim-subtitle">Hơn 1.000.000 cờ thủ đang so tài trên Facebook Gaming. Tải ngay hôm nay!</p>
+        <p class="ad-sim-subtitle" id="ad-sim-subtitle">Hơn 1.000.000 cờ thủ đang so tài trên Facebook Gaming. Tải ngay hôm nay!</p>
         <div class="ad-sim-progress-track">
           <div class="ad-sim-progress-bar" id="ad-progress-bar"></div>
         </div>
       </div>
       <div class="ad-sim-footer">
-        <button class="btn-secondary" id="btn-claim-ad-reward" style="display: none; background: #10b981; color: #fff; font-weight: 800; border: none; padding: 10px 24px;">
-          ✓ Nhận Thưởng Ngay
+        <div id="ad-sim-hint" style="font-size: 11px; color: #94a3b8; font-weight: 700;">⏳ Phải xem hết quảng cáo mới được nhận thưởng</div>
+        <button class="btn-secondary" id="btn-claim-ad-reward" style="display: none; background: #10b981; color: #fff; font-weight: 900; border: none; padding: 11px 26px; font-size: 13px;">
+          ✓ Đóng & Nhận Thưởng Ngay
         </button>
       </div>
     </div>
@@ -2939,7 +2975,10 @@
       INTERSTITIAL_AD_ID: 'YOUR_INTERSTITIAL_PLACEMENT_ID',
       LEADERBOARD_GLOBAL: 'xidach_global_rank',
       LEADERBOARD_WEEKLY: 'xidach_weekly_rank',
-      INTERSTITIAL_EVERY_N_ROUNDS: 5
+      INTERSTITIAL_EVERY_N_ROUNDS: 5,
+      SIM_REWARDED_DURATION_SEC: 15,     // Quảng cáo nhận thưởng: bắt buộc xem hết (15s) mới được nhận
+      SIM_INTERSTITIAL_DURATION_SEC: 12, // Quảng cáo giải lao 5 ván/lần
+      SIM_INTERSTITIAL_SKIP_SEC: 5       // Sau 5s được bấm Bỏ Qua
     };
 
     // --- Web Audio API Synthesizer (100% Offline, không lỗi file ngoài) ---
@@ -3734,8 +3773,15 @@
       btnRankUpConfirm: document.getElementById('btn-rank-up-confirm'),
 
       adScreen: document.getElementById('ad-simulator-screen'),
+      adSimBadge: document.getElementById('ad-sim-badge'),
+      adTimerLabel: document.getElementById('ad-timer-label'),
+      adCountdownText: document.getElementById('ad-countdown-text'),
       adCountdown: document.getElementById('ad-countdown-sec'),
       adProgressBar: document.getElementById('ad-progress-bar'),
+      adSimSubtitle: document.getElementById('ad-sim-subtitle'),
+      adSimHint: document.getElementById('ad-sim-hint'),
+      btnAdTopSkip: document.getElementById('btn-ad-top-skip'),
+      btnAdCancelEarly: document.getElementById('btn-ad-cancel-early'),
       btnClaimReward: document.getElementById('btn-claim-ad-reward'),
       adTitle: document.getElementById('ad-title'),
       adIcon: document.getElementById('ad-icon'),
@@ -4578,7 +4624,10 @@
         dom.turnActions.style.display = 'none';
         dom.resultBanner.classList.remove('active');
 
-        if (GameState.roundsPlayedSession % FB_CONFIG.INTERSTITIAL_EVERY_N_ROUNDS === 0) {
+        if (
+          GameState.roundsPlayedSession % FB_CONFIG.INTERSTITIAL_EVERY_N_ROUNDS === 0 &&
+          !dom.modalRankUp.classList.contains('active')
+        ) {
           FBBridge.maybeShowInterstitial();
         }
       }, 2200);
@@ -4588,7 +4637,7 @@
 
     // Feature 1: Cứu Quắc (Undo Bust Card)
     function promptBustRescue(score) {
-      dom.bustDesc.innerHTML = `Lá bài vừa rút khiến bài bạn lên <b>${score} điểm (QUẮC)</b>!<br>Xem 1 video ngắn 5 giây để <b>hồi sinh, hủy lá vừa rút</b> và tiếp tục ván bài!`;
+      dom.bustDesc.innerHTML = `Lá bài vừa rút khiến bài bạn lên <b>${score} điểm (QUẮC)</b>!<br>Xem hết video quảng cáo để <b>hồi sinh, hủy lá vừa rút</b> và tiếp tục ván bài!`;
       dom.modalBustRescue.classList.add('active');
     }
 
@@ -4625,29 +4674,38 @@
 
     // Feature 3: Bảo Vệ Chuỗi Thắng
     function promptStreakShield(lostPoints, reason) {
-      dom.streakShieldDesc.innerHTML = `Bạn đang có chuỗi thắng <b>🔥 x${GameState.streak}</b>!<br>Xem 1 video 5 giây để <b>bảo toàn 100% chuỗi thắng</b> (chỉ bị trừ điểm cược)!`;
+      dom.streakShieldDesc.innerHTML = `Bạn đang có chuỗi thắng <b>🔥 x${GameState.streak}</b>!<br>Xem hết video quảng cáo để <b>bảo toàn 100% chuỗi thắng</b> (chỉ bị trừ điểm cược)!`;
       dom.modalStreakShield.classList.add('active');
 
-      dom.btnUseShield.onclick = () => {
-        dom.modalStreakShield.classList.remove('active');
-        startAdSimulator("BẢO VỆ CHUỖI THẮNG", "Đang tạo khiên chắn chuỗi thắng Facebook...", () => {
-          const prevScore = GameState.score;
-          GameState.score = Math.max(0, GameState.score - lostPoints);
-          checkRankProgression(prevScore, GameState.score);
-          sfx.playSparkle();
-          showResultBanner('🛡️ CHUỖI THẮNG BẢO TOÀN!', `Giữ nguyên 🔥 x${GameState.streak}`, 'draw');
-          concludeRound();
-        });
-      };
-
-      dom.btnSkipShield.onclick = () => {
-        dom.modalStreakShield.classList.remove('active');
+      const applyLossNoShield = () => {
         const prevScore = GameState.score;
         GameState.score = Math.max(0, GameState.score - lostPoints);
         GameState.streak = 0;
         checkRankProgression(prevScore, GameState.score);
         showResultBanner('💥 BẠN THUA!', `-${lostPoints} Điểm (${reason})`, 'lose');
         concludeRound();
+      };
+
+      dom.btnUseShield.onclick = () => {
+        dom.modalStreakShield.classList.remove('active');
+        startAdSimulator(
+          "BẢO VỆ CHUỖI THẮNG",
+          "Xem hết quảng cáo để giữ nguyên chuỗi thắng!",
+          () => {
+            const prevScore = GameState.score;
+            GameState.score = Math.max(0, GameState.score - lostPoints);
+            checkRankProgression(prevScore, GameState.score);
+            sfx.playSparkle();
+            showResultBanner('🛡️ CHUỖI THẮNG BẢO TOÀN!', `Giữ nguyên 🔥 x${GameState.streak}`, 'draw');
+            concludeRound();
+          },
+          applyLossNoShield
+        );
+      };
+
+      dom.btnSkipShield.onclick = () => {
+        dom.modalStreakShield.classList.remove('active');
+        applyLossNoShield();
       };
     }
 
@@ -4665,40 +4723,65 @@
       });
     }
 
-    // --- REWARDED VIDEO AD ENGINE (REAL FACEBOOK ADS + OFFLINE SIMULATOR FALLBACK) ---
+    // --- VIDEO AD ENGINE (REWARDED: BẮT BUỘC XEM HẾT | INTERSTITIAL 5 VÁN: BỎ QUA SAU 5S) ---
     let adTimer = null;
-    async function startAdSimulator(title, subtitle, onComplete) {
+    async function startAdSimulator(title, subtitle, onComplete, onCancel = null) {
       // Nếu đang chạy trên Facebook Instant Games và đã dán Rewarded Ad ID thật -> chạy Ads Facebook thật!
       if (FBBridge.canUseRealRewardedAd()) {
         const watched = await FBBridge.showRewardedAd();
         if (watched) {
           if (onComplete) onComplete();
         } else {
+          if (onCancel) onCancel();
           showGamePopup({
             icon: '📺',
-            title: 'Quảng Cáo Chưa Sẵn Sàng',
-            message: 'Hệ thống quảng cáo Facebook đang tải hoặc bạn đã đóng sớm. Vui lòng thử lại sau vài giây!',
+            title: 'Chưa Xem Hết Quảng Cáo',
+            message: 'Bạn phải xem hết video quảng cáo mới được nhận phần thưởng!',
             type: 'warning'
           });
         }
         return;
       }
 
-      // Fallback Trình Mô Phỏng Ads 5s khi chạy Offline hoặc chưa cấu hình Placement ID
-      dom.adTitle.textContent = title;
-      dom.adIcon.textContent = ['🎮', '🏎️', '⚔️', '🎁'][Math.floor(Math.random() * 4)];
-      dom.adScreen.classList.add('active');
-      dom.btnClaimReward.style.display = 'none';
+      // Chế độ xem hết quảng cáo (Rewarded Full-Watch Simulator)
+      if (adTimer) clearInterval(adTimer);
+      const totalSec = FB_CONFIG.SIM_REWARDED_DURATION_SEC || 15;
+      const totalMs = totalSec * 1000;
 
-      let secondsLeft = 5;
-      dom.adCountdown.textContent = secondsLeft;
+      dom.adSimBadge.textContent = 'QUẢNG CÁO NHẬN THƯỞNG';
+      dom.adSimBadge.style.background = '#f59e0b';
+      dom.adSimBadge.style.color = '#000';
+      dom.adTitle.textContent = title;
+      if (dom.adSimSubtitle) {
+        dom.adSimSubtitle.textContent = subtitle || 'Hơn 1.000.000 cờ thủ đang so tài trên Facebook Gaming. Tải ngay hôm nay!';
+      }
+      dom.adIcon.textContent = ['🎮', '🏎️', '⚔️', '🎁'][Math.floor(Math.random() * 4)];
+      dom.adTimerLabel.textContent = 'Nhận thưởng sau:';
+      dom.adCountdownText.style.display = 'inline';
+      dom.adCountdown.textContent = totalSec;
       dom.adProgressBar.style.width = '0%';
+      dom.btnAdTopSkip.style.display = 'none';
+      dom.btnAdCancelEarly.style.display = 'inline-block';
+      dom.btnClaimReward.style.display = 'none';
+      dom.adSimHint.style.display = 'block';
+      dom.adSimHint.textContent = '⏳ Phải xem hết quảng cáo mới được nhận thưởng';
+      dom.adScreen.classList.add('active');
+
+      // Thoát sớm giữa chừng = KHÔNG được thưởng
+      dom.btnAdCancelEarly.onclick = () => {
+        if (adTimer) clearInterval(adTimer);
+        dom.adScreen.classList.remove('active');
+        if (onCancel) onCancel();
+        showGamePopup({
+          icon: '⚠️',
+          title: 'Chưa Xem Hết Quảng Cáo',
+          message: 'Bạn đã tắt quảng cáo giữa chừng nên KHÔNG nhận được phần thưởng!',
+          type: 'warning',
+          buttonText: 'Đã Hiểu'
+        });
+      };
 
       const startTime = Date.now();
-      const totalMs = 5000;
-
-      if (adTimer) clearInterval(adTimer);
-
       adTimer = setInterval(() => {
         const elapsed = Date.now() - startTime;
         const pct = Math.min(100, (elapsed / totalMs) * 100);
@@ -4709,7 +4792,11 @@
 
         if (elapsed >= totalMs) {
           clearInterval(adTimer);
-          dom.adCountdown.textContent = '0';
+          dom.adTimerLabel.textContent = 'Hoàn tất!';
+          dom.adCountdownText.style.display = 'none';
+          dom.btnAdCancelEarly.style.display = 'none';
+          dom.adSimHint.textContent = '✅ Đã xem hết quảng cáo! Bấm nút bên dưới để nhận thưởng';
+          dom.btnClaimReward.textContent = '✓ Đóng & Nhận Thưởng Ngay';
           dom.btnClaimReward.style.display = 'block';
           sfx.playSparkle();
 
@@ -4717,6 +4804,74 @@
             dom.adScreen.classList.remove('active');
             if (onComplete) onComplete();
           };
+        }
+      }, 100);
+    }
+
+    // Quảng cáo xen kẽ 5 ván / lần: xem 5s đầu là có thể bấm Bỏ Qua
+    function startInterstitialAdScreen() {
+      if (adTimer) clearInterval(adTimer);
+      const totalSec = FB_CONFIG.SIM_INTERSTITIAL_DURATION_SEC || 12;
+      const skipAfterSec = FB_CONFIG.SIM_INTERSTITIAL_SKIP_SEC || 5;
+      const totalMs = totalSec * 1000;
+      const skipMs = skipAfterSec * 1000;
+
+      const promos = [
+        { icon: '⚔️', title: 'Cờ Tướng Phố - Cao Thủ Đối Đầu', sub: 'Giải lao vài giây! Rủ bạn bè vào đấu trí ngay hôm nay.' },
+        { icon: '🐉', title: 'Tiến Lên Phố - Đấu Rank Xuyên Đêm', sub: 'Quảng cáo xen kẽ sau mỗi 5 ván chơi để duy trì game miễn phí.' },
+        { icon: '💎', title: 'Xếp Kim Cương Phố - Giải Trí Cực Đã', sub: 'Chơi ngay trên Facebook Gaming hoàn toàn miễn phí!' }
+      ];
+      const promo = promos[Math.floor(Math.random() * promos.length)];
+
+      dom.adSimBadge.textContent = 'QUẢNG CÁO GIẢI LAO (5 VÁN/LẦN)';
+      dom.adSimBadge.style.background = '#0284c7';
+      dom.adSimBadge.style.color = '#fff';
+      dom.adIcon.textContent = promo.icon;
+      dom.adTitle.textContent = promo.title;
+      if (dom.adSimSubtitle) dom.adSimSubtitle.textContent = promo.sub;
+      dom.adTimerLabel.textContent = 'Bỏ qua sau:';
+      dom.adCountdownText.style.display = 'inline';
+      dom.adCountdown.textContent = skipAfterSec;
+      dom.adProgressBar.style.width = '0%';
+      dom.btnAdTopSkip.style.display = 'none';
+      dom.btnAdCancelEarly.style.display = 'none';
+      dom.btnClaimReward.style.display = 'none';
+      dom.adSimHint.style.display = 'block';
+      dom.adSimHint.textContent = `⏳ Có thể bỏ qua quảng cáo sau ${skipAfterSec} giây...`;
+      dom.adScreen.classList.add('active');
+
+      const closeInterstitial = () => {
+        if (adTimer) clearInterval(adTimer);
+        dom.adScreen.classList.remove('active');
+      };
+      dom.btnAdTopSkip.onclick = closeInterstitial;
+
+      const startTime = Date.now();
+      adTimer = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        dom.adProgressBar.style.width = `${pct}%`;
+
+        if (elapsed < skipMs) {
+          const skipRem = Math.max(1, Math.ceil((skipMs - elapsed) / 1000));
+          dom.adCountdown.textContent = skipRem;
+        } else if (elapsed < totalMs) {
+          dom.adTimerLabel.textContent = '';
+          dom.adCountdownText.style.display = 'none';
+          dom.btnAdTopSkip.style.display = 'inline-block';
+          dom.adSimHint.textContent = '✅ Đã xem đủ 5 giây — Bạn có thể bỏ qua quảng cáo ngay!';
+          dom.btnClaimReward.textContent = '⏭ Bỏ Qua Quảng Cáo';
+          dom.btnClaimReward.style.display = 'block';
+          dom.btnClaimReward.onclick = closeInterstitial;
+        } else {
+          clearInterval(adTimer);
+          dom.adTimerLabel.textContent = '';
+          dom.adCountdownText.style.display = 'none';
+          dom.btnAdTopSkip.style.display = 'inline-block';
+          dom.adSimHint.textContent = 'Quảng cáo đã kết thúc!';
+          dom.btnClaimReward.textContent = '✓ Đóng Quảng Cáo';
+          dom.btnClaimReward.style.display = 'block';
+          dom.btnClaimReward.onclick = closeInterstitial;
         }
       }, 100);
     }
@@ -5011,15 +5166,19 @@
       },
 
       async maybeShowInterstitial() {
-        if (!this.canUseRealInterstitialAd() || !this.interstitialAd || !this.interstitialReady) return;
-        try {
-          await this.interstitialAd.showAsync();
-          this.interstitialReady = false;
-          this.preloadInterstitialAd();
-        } catch (e) {
-          this.interstitialReady = false;
-          this.preloadInterstitialAd();
+        if (this.canUseRealInterstitialAd() && this.interstitialAd && this.interstitialReady) {
+          try {
+            await this.interstitialAd.showAsync();
+            this.interstitialReady = false;
+            this.preloadInterstitialAd();
+            return;
+          } catch (e) {
+            this.interstitialReady = false;
+            this.preloadInterstitialAd();
+          }
         }
+        // Chạy quảng cáo giải lao 5 ván/lần (xem 5s có thể Bỏ Qua) khi offline / chưa cấu hình ID thật
+        startInterstitialAdScreen();
       },
 
       submitLeaderboardScore() {
@@ -5440,8 +5599,8 @@
         dom.wheelStatusText.textContent = 'Lượt quay miễn phí hôm nay đã sẵn sàng!';
         dom.wheelStatusText.style.color = '#34d399';
       } else {
-        dom.btnSpinWheel.querySelector('span').textContent = '🎬 QUAY THÊM (XEM ADS 5S)';
-        dom.wheelStatusText.textContent = 'Bạn đã dùng lượt miễn phí! Xem 1 video ngắn để quay thêm!';
+        dom.btnSpinWheel.querySelector('span').textContent = '🎬 QUAY THÊM (XEM HẾT ADS)';
+        dom.wheelStatusText.textContent = 'Bạn đã dùng lượt miễn phí! Xem hết video quảng cáo để quay thêm!';
         dom.wheelStatusText.style.color = '#cbd5e1';
       }
     }
@@ -5853,9 +6012,12 @@
       // Cứu Quắc Modal
       dom.btnDoRescue.addEventListener('click', () => {
         dom.modalBustRescue.classList.remove('active');
-        startAdSimulator("CỨU QUẮC THẦN THÁNH", "Đang thu hồi lá bài quắc vừa rút...", () => {
-          applyRescueBust();
-        });
+        startAdSimulator(
+          "CỨU QUẮC THẦN THÁNH",
+          "Xem hết quảng cáo để hủy lá bài quắc vừa rút...",
+          () => { applyRescueBust(); },
+          () => { endPlayerTurn(); }
+        );
       });
 
       dom.btnAcceptBust.addEventListener('click', () => {
